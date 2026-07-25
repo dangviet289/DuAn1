@@ -1,6 +1,12 @@
 <?php
 
-// Redirect to the main admin route with the act parameter
-$act = $_GET['act'] ?? 'product-list';
-header('Location: ../index.php?act=' . urlencode($act) . (isset($_GET['product_id']) ? '&product_id=' . urlencode($_GET['product_id']) : ''));
-exit();
+// Forward admin requests to the main index without losing POST data.
+$act = $_REQUEST['act'] ?? 'product-list';
+$_GET['act'] = $act;
+
+if (isset($_REQUEST['product_id'])) {
+    $_GET['product_id'] = $_REQUEST['product_id'];
+}
+
+chdir(__DIR__ . '/..');
+require_once 'index.php';

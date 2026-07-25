@@ -1,3 +1,6 @@
+<?php
+$isStaffUser = isStaff();
+?>
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -399,7 +402,7 @@
         <aside class="sidebar">
             <div class="brand">
                 <span class="brand-mark">🍊</span>
-                <span class="brand-word">Mobile World</span>
+                <span class="brand-word">Vườn Tươi</span>
             </div>
             <nav>
                 <a href="#" class="active">🧺 Sản phẩm</a>
@@ -419,10 +422,20 @@
                     <h1>Quản lý sản phẩm</h1>
                     <p>Theo dõi, chỉnh sửa và bổ sung sản phẩm đang bán trên gian hàng.</p>
                 </div>
-                <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">
-                    + Thêm sản phẩm mới
-                </a>
+                <?php if (!$isStaffUser) : ?>
+                    <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">
+                        + Thêm sản phẩm mới
+                    </a>
+                <?php else : ?>
+                    <div class="btn-add" style="background:#f59e0b; box-shadow:none; cursor:default;">👁️ Chế độ xem</div>
+                <?php endif; ?>
             </div>
+
+            <?php if ($isStaffUser) : ?>
+                <div class="alert alert-warning" role="alert" style="margin-bottom: 20px; border-radius: 10px;">
+                    Tài khoản nhân viên chỉ có thể xem danh sách sản phẩm, không thể tạo hoặc chỉnh sửa dữ liệu.
+                </div>
+            <?php endif; ?>
 
             <?php
             
@@ -474,17 +487,22 @@
                             </thead>
                             <tbody>
                                 <?php foreach ($products as $product) : ?>
+                                    <?php $productId = (int) ($product['product_id'] ?? $product['id'] ?? 0); ?>
                                     <tr>
-                                        <td class="product-id">#<?= $product['product_id'] ?? $product['id'] ?? '' ?></td>
+                                        <td class="product-id">#<?= $productId ?></td>
                                         <td class="product-name"><?= htmlspecialchars($product['name'] ?? '') ?></td>
                                         <td><span class="type-badge"><?= htmlspecialchars($product['type'] ?? '') ?></span></td>
                                         <td>
                                             <div class="row-actions">
-                                                <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&product_id=<?= $product['product_id'] ?? $product['id'] ?? '' ?>"
-                                                   class="action-edit">✏️ Sửa</a>
-                                                <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&product_id=<?= $product['product_id'] ?? $product['id'] ?? '' ?>"
-                                                   class="action-delete"
-                                                   onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">🗑️ Xóa</a>
+                                                <?php if (!$isStaffUser && $productId > 0) : ?>
+                                                    <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&product_id=<?= $productId ?>"
+                                                       class="action-edit">✏️ Sửa</a>
+                                                    <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&product_id=<?= $productId ?>"
+                                                       class="action-delete"
+                                                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">🗑️ Xóa</a>
+                                                <?php else : ?>
+                                                    <span class="text-secondary">Không có quyền</span>
+                                                <?php endif; ?>
                                             </div>
                                         </td>
                                     </tr>
@@ -496,7 +514,9 @@
                     <div class="empty-state">
                         <div class="stamp">🧺</div>
                         <p>Chưa có sản phẩm nào trong gian hàng.</p>
-                        <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">+ Thêm sản phẩm đầu tiên</a>
+                        <?php if (!$isStaffUser) : ?>
+                            <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">+ Thêm sản phẩm đầu tiên</a>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>

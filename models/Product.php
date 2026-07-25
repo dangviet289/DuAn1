@@ -93,17 +93,41 @@ class Product
                 'brand_id'    => 1,
             ];
         }
-        $conn = connectDB();
-        $stmt = $conn->prepare(
-            "INSERT INTO products
-                (name, slug, thumbnail, price, sale_price, category_id, brand_id,
-                 description, stock, is_active, is_featured)
-             VALUES
-                (:name, :slug, :thumbnail, :price, :sale_price, :category_id, :brand_id,
-                 :description, :stock, :is_active, :is_featured)"
-        );
 
-        return $stmt->execute([
+        if (empty($data['slug']) && !empty($data['name'])) {
+            $data['slug'] = self::helperCreateSlug($data['name']);
+        }
+
+        $conn = connectDB();
+
+        $includeId = false;
+        if (!isset($data['id'])) {
+            $columnStmt = $conn->query("SHOW COLUMNS FROM products LIKE 'id'");
+            $column = $columnStmt->fetch(PDO::FETCH_ASSOC);
+            if ($column && stripos($column['Extra'] ?? '', 'auto_increment') === false) {
+                $idStmt = $conn->query('SELECT MAX(id) AS max_id FROM products');
+                $maxId = $idStmt->fetchColumn();
+                $data['id'] = $maxId ? (int) $maxId + 1 : 1;
+                $includeId = true;
+            }
+        } elseif (!empty($data['id'])) {
+            $includeId = true;
+        }
+
+        $columns = [
+            'name',
+            'slug',
+            'thumbnail',
+            'price',
+            'sale_price',
+            'category_id',
+            'brand_id',
+            'description',
+            'stock',
+            'is_active',
+            'is_featured',
+        ];
+        $params = [
             ':name'        => $data['name'],
             ':slug'        => $data['slug'],
             ':thumbnail'   => $data['thumbnail'] ?? null,
@@ -115,7 +139,21 @@ class Product
             ':stock'       => $data['stock'] ?? 0,
             ':is_active'   => $data['is_active'] ?? 1,
             ':is_featured' => $data['is_featured'] ?? 0,
-        ]);
+        ];
+
+        if ($includeId) {
+            array_unshift($columns, 'id');
+            $params = array_merge([':id' => $data['id']], $params);
+        }
+
+        $columnList = implode(', ', $columns);
+        $placeholders = implode(', ', array_map(fn($col) => ':' . $col, $columns));
+
+        $stmt = $conn->prepare(
+            "INSERT INTO products ($columnList) VALUES ($placeholders)"
+        );
+
+        return $stmt->execute($params);
     }
 
     // Cập nhật sản phẩm

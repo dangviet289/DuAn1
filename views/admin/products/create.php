@@ -50,19 +50,57 @@
                                 <strong>Tên sản phẩm <span class="text-danger">*</span></strong>
                             </label>
                             <input type="text" class="form-control" id="name" name="name" required 
-                                   placeholder="Nhập tên sản phẩm hoa quả">
+                                   placeholder="Nhập tên sản phẩm ">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="category_id" class="form-label">
+                                <strong>Loại <span class="text-danger">*</span></strong>
+                            </label>
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="">Chọn loại sản phẩm</option>
+                                <?php if (!empty($categories)) : ?>
+                                    <?php foreach ($categories as $category) : ?>
+                                        <option value="<?= (int) $category['id'] ?>"><?= htmlspecialchars($category['name']) ?></option>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="thumbnail" class="form-label">
+                                <strong>Ảnh <span class="text-danger">*</span></strong>
+                            </label>
+                            <input type="text" class="form-control" id="thumbnail" name="thumbnail" required 
+                                   placeholder="Nhập ảnh">
                         </div>
 
                         <div class="mb-3">
                             <label for="type" class="form-label">
-                                <strong>Loại <span class="text-danger">*</span></strong>
+                                <strong>Giá gốc <span class="text-danger">*</span></strong>
                             </label>
-                            <input type="number" class="form-control" id="type" name="type" required 
-                                   placeholder="Nhập loại (số)">
+                            <input type="number" class="form-control" id="price" name="price" required 
+                                   placeholder="Nhập (số)">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="sale_price" class="form-label">
+                                <strong>Giá sale <span class="text-danger">*</span></strong>
+                            </label>
+                            <input type="number" class="form-control" id="sale_price" name="sale_price" required 
+                                   placeholder="Nhập giá sale">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <strong>Miêu tả <span class="text-danger">*</span></strong>
+                            </label>
+                            <input type="text" class="form-control" id="description" name="description" required 
+                                   placeholder="Nhập miêu tả">
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit" class="btn btn-success" >
                                 ✓ Thêm sản phẩm
                             </button>
                             <a href="<?= BASE_URL_ADMIN ?>?act=product-list" class="btn btn-secondary">
