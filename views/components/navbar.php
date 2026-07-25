@@ -23,17 +23,25 @@ $userRole = $_SESSION['role'] ?? null;
                     <a class="nav-link" href="<?= BASE_URL ?>">Trang chủ</a>
                 </li>
 
-                <?php if ($isLoggedIn && $userRole === 'admin') : ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= BASE_URL ?>?act=product-list">
-                            Quản lý sản phẩm
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= BASE_URL ?>?act=user-list">
-                             Quản lý người dùng
-                        </a>
-                    </li>
+                <?php if ($isLoggedIn && ($userRole === 'admin' || $userRole === 'staff')) : ?>
+                    <?php if ($userRole === 'staff') : ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<?= BASE_URL ?>?act=staff-dashboard">
+                                Bảng điều khiển nhân viên
+                            </a>
+                        </li>
+                    <?php else : ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<?= BASE_URL ?>?act=product-list">
+                                Quản lý sản phẩm
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<?= BASE_URL ?>?act=user-list">
+                                 Quản lý người dùng
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 <?php endif; ?>
 
                 <li class="nav-item dropdown">

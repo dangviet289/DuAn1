@@ -12,11 +12,13 @@ class AdminBannerController
 
     public function showCreate()
     {
+        requireAdminAccess();
         require_once __DIR__ . '/../views/admin/banners/create.php';
     }
 
     public function store()
     {
+        requireAdminAccess();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL_ADMIN . 'banners.php?act=list');
             exit();
@@ -35,6 +37,7 @@ class AdminBannerController
 
     public function showEdit()
     {
+        requireAdminAccess();
         $bannerId = $_GET['id'] ?? null;
         if (!$bannerId) {
             header('Location: ' . BASE_URL_ADMIN . 'banners.php?act=list');
@@ -52,6 +55,7 @@ class AdminBannerController
 
     public function update()
     {
+        requireAdminAccess();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . BASE_URL_ADMIN . 'banners.php?act=list');
             exit();
@@ -71,6 +75,7 @@ class AdminBannerController
 
     public function delete()
     {
+        requireAdminAccess();
         $bannerId = $_GET['id'] ?? null;
         if (!$bannerId) {
             header('Location: ' . BASE_URL_ADMIN . 'banners.php?act=list');

@@ -19,33 +19,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // Kết nối database
             $pdo = new PDO(
                 "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
-                DB_USER,
-                DB_PASS,
+                DB_USERNAME,
+                DB_PASSWORD,
                 [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
             );
 
-            $stmt = $pdo->prepare("SELECT id, username, email, password, role FROM users WHERE username = ? OR email = ?");
-            $stmt->execute([$username, $username]);
+            $stmt = $pdo->prepare(
+                "SELECT id, full_name, email, password, role_id, role
+                 FROM users
+                 WHERE email = ? OR full_name = ? OR phone = ?"
+            );
+            $stmt->execute([$username, $username, $username]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if ($user && password_verify($password, $user["password"])) {
-                // Lưu thông tin đăng nhập vào session
-                $_SESSION["user_id"]  = $user["id"];
-                $_SESSION["username"] = $user["username"];
-                $_SESSION["email"]    = $user["email"];
-                $_SESSION["role"]     = $user["role"];
+            if ($user) {
+                $storedPassword = (string) ($user["password"] ?? "");
+                $isValidPassword = password_verify($password, $storedPassword) || hash_equals($storedPassword, $password);
 
-                $success = true;
+                if ($isValidPassword) {
+                    $role = normalizeUserRole($user["role_id"] ?? $user["role"] ?? 'customer');
+                    $displayName = $user["full_name"] ?: $user["email"] ?: $username;
 
-                // ==== ĐIỀU HƯỚNG THEO VAI TRÒ ====
-                if ($user["role"] === "admin") {
-                    header("Location: " . BASE_URL_ADMIN . "?act=product-list");
-                    exit;
-                } else {
-                    header("Location: " . BASE_URL);
-                    exit;
+                    // Lưu thông tin đăng nhập vào session
+                    $_SESSION["user_id"]  = $user["id"];
+                    $_SESSION["username"] = $displayName;
+                    $_SESSION["email"]    = $user["email"];
+                    $_SESSION["role"]     = $role;
+
+                    $success = true;
+
+                    // ==== ĐIỀU HƯỚNG THEO VAI TRÒ ====
+                    if ($role === "admin") {
+                        header("Location: " . BASE_URL_ADMIN . "?act=product-list");
+                        exit;
+                    } elseif ($role === "staff") {
+                        header("Location: " . BASE_URL . "?act=staff-dashboard");
+                        exit;
+                    } else {
+                        header("Location: " . BASE_URL);
+                        exit;
+                    }
                 }
-            } else {
+            }
+
+            if (!$success) {
                 $errors[] = "Tên đăng nhập hoặc mật khẩu không đúng.";
             }
         } catch (PDOException $e) {

@@ -1,3 +1,6 @@
+<?php
+$isStaffUser = isStaff();
+?>
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -299,8 +302,18 @@
                     <h1>Quản lý banner</h1>
                     <p>Quản lý banner hiển thị trên trang chủ, thay đổi thứ tự và trạng thái dễ dàng.</p>
                 </div>
-                <a href="<?= BASE_URL_ADMIN ?>banners.php?act=create" class="btn-add">+ Thêm banner mới</a>
+                <?php if (!$isStaffUser) : ?>
+                    <a href="<?= BASE_URL_ADMIN ?>banners.php?act=create" class="btn-add">+ Thêm banner mới</a>
+                <?php else : ?>
+                    <div class="btn-add" style="background:#f59e0b; box-shadow:none; cursor:default;">👁️ Chế độ xem</div>
+                <?php endif; ?>
             </div>
+
+            <?php if ($isStaffUser) : ?>
+                <div class="alert alert-warning" role="alert" style="margin-bottom: 20px; border-radius: 10px;">
+                    Tài khoản nhân viên chỉ có thể xem danh sách banner, không thể thêm hoặc chỉnh sửa nội dung.
+                </div>
+            <?php endif; ?>
 
             <div class="card-panel">
                 <div class="card-panel-head">
@@ -336,10 +349,14 @@
                                         </td>
                                         <td><?= (int) $banner['sort_order'] ?></td>
                                         <td>
-                                            <div class="row-actions">
-                                                <a href="<?= BASE_URL_ADMIN ?>banners.php?act=edit&id=<?= (int) $banner['id'] ?>" class="action-btn action-edit">Sửa</a>
-                                                <a href="<?= BASE_URL_ADMIN ?>banners.php?act=delete&id=<?= (int) $banner['id'] ?>" class="action-btn action-delete" onclick="return confirm('Bạn có chắc muốn xóa banner này?');">Xóa</a>
-                                            </div>
+                                            <?php if ($isStaffUser) : ?>
+                                                <span class="badge-status badge-hidden" style="background: rgba(245, 158, 11, 0.16); color: #92400e;">Chỉ xem</span>
+                                            <?php else : ?>
+                                                <div class="row-actions">
+                                                    <a href="<?= BASE_URL_ADMIN ?>banners.php?act=edit&id=<?= (int) $banner['id'] ?>" class="action-btn action-edit">Sửa</a>
+                                                    <a href="<?= BASE_URL_ADMIN ?>banners.php?act=delete&id=<?= (int) $banner['id'] ?>" class="action-btn action-delete" onclick="return confirm('Bạn có chắc muốn xóa banner này?');">Xóa</a>
+                                                </div>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -351,7 +368,9 @@
                         <div class="stamp">🖼️</div>
                         <h2>Chưa có banner nào</h2>
                         <p class="text-muted">Thêm banner mới để hiển thị nội dung quảng cáo trên trang chủ.</p>
-                        <a href="<?= BASE_URL_ADMIN ?>banners.php?act=create" class="btn-add">Thêm banner đầu tiên</a>
+                        <?php if (!$isStaffUser) : ?>
+                            <a href="<?= BASE_URL_ADMIN ?>banners.php?act=create" class="btn-add">Thêm banner đầu tiên</a>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>

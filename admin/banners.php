@@ -1,10 +1,17 @@
 <?php
 
+session_start();
+
 require_once __DIR__ . '/../commons/env.php';
 require_once __DIR__ . '/../commons/function.php';
 require_once __DIR__ . '/../controllers/AdminBannerController.php';
 
 $act = $_GET['act'] ?? 'list';
+$bannerAdminRoutes = ['list', 'create', 'store', 'edit', 'update', 'delete'];
+
+if (in_array($act, $bannerAdminRoutes, true)) {
+    requireAdminOrStaffAccess();
+}
 
 switch ($act) {
     case 'list':

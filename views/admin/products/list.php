@@ -1,3 +1,6 @@
+<?php
+$isStaffUser = isStaff();
+?>
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -418,10 +421,20 @@
                     <h1>Quản lý sản phẩm</h1>
                     <p>Theo dõi, chỉnh sửa và bổ sung hoa quả đang bán trên gian hàng.</p>
                 </div>
-                <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">
-                    + Thêm sản phẩm mới
-                </a>
+                <?php if (!$isStaffUser) : ?>
+                    <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">
+                        + Thêm sản phẩm mới
+                    </a>
+                <?php else : ?>
+                    <div class="btn-add" style="background:#f59e0b; box-shadow:none; cursor:default;">👁️ Chế độ xem</div>
+                <?php endif; ?>
             </div>
+
+            <?php if ($isStaffUser) : ?>
+                <div class="alert alert-warning" role="alert" style="margin-bottom: 20px; border-radius: 10px;">
+                    Tài khoản nhân viên chỉ có thể xem danh sách sản phẩm, không thể tạo hoặc chỉnh sửa dữ liệu.
+                </div>
+            <?php endif; ?>
 
             <?php
                 $totalProducts = !empty($products) ? count($products) : 0;
@@ -477,13 +490,17 @@
                                         <td class="product-name"><?= htmlspecialchars($product['name']) ?></td>
                                         <td><span class="type-badge"><?= htmlspecialchars($product['type']) ?></span></td>
                                         <td>
-                                            <div class="row-actions">
-                                                <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&product_id=<?= $product['product_id'] ?>"
-                                                   class="action-edit">✏️ Sửa</a>
-                                                <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&product_id=<?= $product['product_id'] ?>"
-                                                   class="action-delete"
-                                                   onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">🗑️ Xóa</a>
-                                            </div>
+                                            <?php if ($isStaffUser) : ?>
+                                                <span class="type-badge" style="background: rgba(245, 158, 11, 0.16); color: #92400e;">Chỉ xem</span>
+                                            <?php else : ?>
+                                                <div class="row-actions">
+                                                    <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&product_id=<?= $product['product_id'] ?>"
+                                                       class="action-edit">✏️ Sửa</a>
+                                                    <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&product_id=<?= $product['product_id'] ?>"
+                                                       class="action-delete"
+                                                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">🗑️ Xóa</a>
+                                                </div>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -494,7 +511,9 @@
                     <div class="empty-state">
                         <div class="stamp">🧺</div>
                         <p>Chưa có sản phẩm nào trong gian hàng.</p>
-                        <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">+ Thêm sản phẩm đầu tiên</a>
+                        <?php if (!$isStaffUser) : ?>
+                            <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">+ Thêm sản phẩm đầu tiên</a>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>

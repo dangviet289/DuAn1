@@ -10,10 +10,12 @@ class AdminProductController {
     }
 
     public function showCreate() {
+        requireAdminAccess();
         require_once './views/admin/products/create.php';
     }
 
     public function store() {
+        requireAdminAccess();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = $_POST['name'] ?? '';
             $type = $_POST['type'] ?? '';
@@ -29,6 +31,7 @@ class AdminProductController {
     }
 
     public function showEdit() {
+        requireAdminAccess();
         $product_id = $_GET['product_id'] ?? null;
         if (!$product_id) {
             header('Location: ' . BASE_URL_ADMIN . '?act=product-list');
@@ -45,6 +48,7 @@ class AdminProductController {
     }
 
     public function update() {
+        requireAdminAccess();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $product_id = $_POST['product_id'] ?? null;
             $name = $_POST['name'] ?? '';
@@ -61,6 +65,7 @@ class AdminProductController {
     }
 
     public function delete() {
+        requireAdminAccess();
         $product_id = $_GET['product_id'] ?? null;
         if (!$product_id) {
             header('Location: ' . BASE_URL_ADMIN . '?act=product-list');
