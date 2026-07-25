@@ -50,11 +50,6 @@ function isAdminOrStaff()
     return isAdmin() || isStaff();
 }
 
-function canAccessStaffPanel()
-{
-    return isAdmin() || isStaff();
-}
-
 function requireAdminOrStaffAccess()
 {
     if (!isLoggedIn()) {

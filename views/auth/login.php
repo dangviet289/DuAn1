@@ -8,7 +8,7 @@ require_once dirname(dirname(__DIR__)) . '/commons/function.php';
 $errors = [];
 $success = false;
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             );
 
             $stmt = $pdo->prepare(
-                "SELECT id, full_name, email, password, role_id, role
+                "SELECT id, full_name, email, password, role_id
                  FROM users
                  WHERE email = ? OR full_name = ? OR phone = ?"
             );

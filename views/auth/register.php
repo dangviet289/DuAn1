@@ -14,7 +14,7 @@ if (isset($_SESSION['user_id'])) {
 $errors = [];
 $success = false;
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
     $fullname = trim($_POST["fullname"] ?? "");
     $email = trim($_POST["email"] ?? "");
     $username = trim($_POST["username"] ?? "");
@@ -43,14 +43,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // Kết nối database
             $pdo = new PDO(
                 "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
-                DB_USER,
-                DB_PASS,
+                DB_USERNAME,
+                DB_PASSWORD,
                 [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
             );
 
-            // Kiểm tra email hoặc username đã tồn tại
-            $checkStmt = $pdo->prepare("SELECT id FROM users WHERE email = ? OR username = ?");
-            $checkStmt->execute([$email, $username]);
+            // Kiểm tra email hoặc tên đầy đủ đã tồn tại
+            $checkStmt = $pdo->prepare("SELECT id FROM users WHERE email = ? OR full_name = ?");
+            $checkStmt->execute([$email, $fullname]);
 
             if ($checkStmt->rowCount() > 0) {
                 $errors[] = "Email hoặc tên đăng nhập đã được sử dụng.";
@@ -59,8 +59,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $hashed_password = password_hash($password, PASSWORD_BCRYPT);
 
                 // Insert user
-                $insertStmt = $pdo->prepare("INSERT INTO users (fullname, email, username, password, role, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
-                $insertStmt->execute([$fullname, $email, $username, $hashed_password, 'user']);
+                $insertStmt = $pdo->prepare("INSERT INTO users (full_name, email, password, phone, role_id, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
+                $insertStmt->execute([$fullname, $email, $hashed_password, null, 'customer']);
 
                 $success = true;
                 $successMsg = "Đăng ký thành công! Vui lòng đăng nhập.";
