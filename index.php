@@ -11,6 +11,9 @@ require_once './commons/function.php'; // Hàm hỗ trợ
 require_once './controllers/HomeController.php';
 require_once './controllers/AuthController.php';
 require_once './controllers/AdminProductController.php';
+require_once './controllers/AdminCouponController.php';
+require_once './controllers/AdminOrderController.php';
+require_once './controllers/AdminUserController.php';
 require_once './controllers/StaffController.php';
 
 // Require toàn bộ file Models
@@ -18,7 +21,7 @@ require_once './models/Product.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
-$adminRoutes = ['product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete'];
+$adminRoutes = ['product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'user-list'];
 $staffRoutes = ['staff-dashboard', 'staff-orders', 'staff-order-detail', 'staff-customers', 'staff-reviews', 'staff-stats'];
 
 if (in_array($act, $adminRoutes, true) || in_array($act, $staffRoutes, true)) {
@@ -44,10 +47,6 @@ switch ($act) {
         (new AuthController())->logout();
         break;
     
-    case 'staff-dashboard':
-        require_once './staff/index.php';
-        break;
-
     // Admin Routes
     case 'product-list':
         (new AdminProductController())->list();
@@ -73,11 +72,42 @@ switch ($act) {
         (new AdminProductController())->delete();
         break;
 
-    // Staff Routes
-    case 'staff-dashboard':
-        require_once './staff/index.php';
+    // Coupon Routes
+    case 'coupon-list':
+        (new AdminCouponController())->list();
         break;
 
+    case 'coupon-create':
+        (new AdminCouponController())->showCreate();
+        break;
+
+    case 'coupon-store':
+        (new AdminCouponController())->store();
+        break;
+
+    case 'coupon-edit':
+        (new AdminCouponController())->showEdit();
+        break;
+
+    case 'coupon-update':
+        (new AdminCouponController())->update();
+        break;
+
+    case 'coupon-delete':
+        (new AdminCouponController())->delete();
+        break;
+
+    // Order Routes
+    case 'order-list':
+        (new AdminOrderController())->list();
+        break;
+
+    // User Routes
+    case 'user-list':
+        (new AdminUserController())->list();
+        break;
+
+    // Staff Routes
     case 'staff-orders':
         (new StaffController())->viewOrders();
         break;

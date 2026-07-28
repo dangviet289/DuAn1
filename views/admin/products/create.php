@@ -44,7 +44,7 @@
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <div class="form-container">
-                    <form method="POST" action="<?= BASE_URL_ADMIN ?>?act=product-store">
+                    <form method="POST" action="<?= BASE_URL_ADMIN ?>?act=product-store" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label for="name" class="form-label">
                                 <strong>Tên sản phẩm <span class="text-danger">*</span></strong>
@@ -71,23 +71,22 @@
                             <label for="thumbnail" class="form-label">
                                 <strong>Ảnh <span class="text-danger">*</span></strong>
                             </label>
-                            <input type="text" class="form-control" id="thumbnail" name="thumbnail" required 
-                                   placeholder="Nhập ảnh">
+                            <input type="file" class="form-control" id="thumbnail" name="thumbnail" accept="image/*" required>
                         </div>
 
                         <div class="mb-3">
-                            <label for="type" class="form-label">
+                            <label for="price" class="form-label">
                                 <strong>Giá gốc <span class="text-danger">*</span></strong>
                             </label>
-                            <input type="number" class="form-control" id="price" name="price" required 
-                                   placeholder="Nhập (số)">
+                            <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" required 
+                                   placeholder="Nhập giá gốc">
                         </div>
 
                         <div class="mb-3">
                             <label for="sale_price" class="form-label">
                                 <strong>Giá sale <span class="text-danger">*</span></strong>
                             </label>
-                            <input type="number" class="form-control" id="sale_price" name="sale_price" required 
+                            <input type="number" class="form-control" id="sale_price" name="sale_price" min="0" step="0.01" required 
                                    placeholder="Nhập giá sale">
                         </div>
 
@@ -95,8 +94,8 @@
                             <label for="description" class="form-label">
                                 <strong>Miêu tả <span class="text-danger">*</span></strong>
                             </label>
-                            <input type="text" class="form-control" id="description" name="description" required 
-                                   placeholder="Nhập miêu tả">
+                            <textarea class="form-control" id="description" name="description" rows="4" required 
+                                      placeholder="Nhập miêu tả sản phẩm"></textarea>
                         </div>
 
                         <div class="d-flex gap-2">

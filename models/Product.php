@@ -169,6 +169,11 @@ class Product
                 'brand_id'    => 1,
             ];
         }
+
+        if (empty($data['slug']) && !empty($data['name'])) {
+            $data['slug'] = self::helperCreateSlug($data['name']);
+        }
+
         $conn = connectDB();
         $stmt = $conn->prepare(
             "UPDATE products SET

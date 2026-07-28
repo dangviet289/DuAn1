@@ -76,6 +76,37 @@ function requireAdminAccess()
     }
 }
 
+function uploadImageFile($file, $existingPath = null)
+{
+    if (empty($file['name'])) {
+        return $existingPath;
+    }
+
+    if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+        return $existingPath;
+    }
+
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, $allowedExtensions, true)) {
+        return $existingPath;
+    }
+
+    $uploadDir = PATH_ROOT . 'uploads/products/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0777, true);
+    }
+
+    $fileName = uniqid('product_', true) . '.' . $extension;
+    $targetPath = $uploadDir . $fileName;
+
+    if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+        return $existingPath;
+    }
+
+    return BASE_URL . 'uploads/products/' . $fileName;
+}
+
 // Kết nối CSDL qua PDO
 function connectDB() {
     // Kết nối CSDL

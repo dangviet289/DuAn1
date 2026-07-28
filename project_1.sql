@@ -178,6 +178,8 @@ CREATE TABLE `coupons` (
   `max_discount` decimal(15,2) DEFAULT NULL,
   `quantity` int DEFAULT '0',
   `used` int DEFAULT '0',
+  `start_date` date DEFAULT NULL,
+  `end_date` date DEFAULT NULL,
   `expired_at` datetime DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -186,8 +188,8 @@ CREATE TABLE `coupons` (
 -- Dumping data for table `coupons`
 --
 
-INSERT INTO `coupons` (`id`, `code`, `type`, `value`, `min_order_value`, `max_discount`, `quantity`, `used`, `expired_at`, `is_active`) VALUES
-(1, 'SALE10', 'percent', 10.00, 5000000.00, 2000000.00, 100, 5, '2026-12-31 00:00:00', 1);
+INSERT INTO `coupons` (`id`, `code`, `type`, `value`, `min_order_value`, `max_discount`, `quantity`, `used`, `start_date`, `end_date`, `expired_at`, `is_active`) VALUES
+(1, 'SALE10', 'percent', 10.00, 5000000.00, 2000000.00, 100, 5, '2026-07-01', '2026-12-31', '2026-12-31 00:00:00', 1);
 
 -- --------------------------------------------------------
 

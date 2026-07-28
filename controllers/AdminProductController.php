@@ -21,10 +21,10 @@ class AdminProductController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = trim($_POST['name'] ?? '');
             $categoryId = trim($_POST['category_id'] ?? '');
-            $thumbnail = trim($_POST['thumbnail'] ?? '');
             $price = trim($_POST['price'] ?? '');
             $salePrice = trim($_POST['sale_price'] ?? '');
             $description = trim($_POST['description'] ?? '');
+            $thumbnail = uploadImageFile($_FILES['thumbnail'] ?? null);
 
             if ($name === '' || $categoryId === '' || $thumbnail === '' || $price === '' || $salePrice === '' || $description === '') {
                 die('Vui lòng điền đủ thông tin');
@@ -70,7 +70,8 @@ class AdminProductController {
             header('Location: ' . BASE_URL_ADMIN . '?act=product-list');
             exit();
         }
-        
+
+        $categories = Category::getAll();
         require_once './views/admin/products/edit.php';
     }
 
@@ -78,14 +79,35 @@ class AdminProductController {
         requireAdminAccess();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $product_id = $_POST['product_id'] ?? null;
-            $name = $_POST['name'] ?? '';
-            $type = $_POST['type'] ?? '';
+            $name = trim($_POST['name'] ?? '');
+            $categoryId = trim($_POST['category_id'] ?? '');
+            $price = trim($_POST['price'] ?? '');
+            $salePrice = trim($_POST['sale_price'] ?? '');
+            $description = trim($_POST['description'] ?? '');
+            $existingProduct = Product::getById($product_id);
+            $thumbnail = uploadImageFile($_FILES['thumbnail'] ?? null, $existingProduct['thumbnail'] ?? null);
 
-            if (!$product_id || empty($name) || empty($type)) {
+            if (!$product_id || $name === '' || $categoryId === '' || $thumbnail === '' || $price === '' || $salePrice === '' || $description === '') {
                 die('Vui lòng điền đủ thông tin');
             }
 
-            Product::update($product_id, $name, $type);
+            if (!is_numeric($categoryId) || !is_numeric($price) || !is_numeric($salePrice)) {
+                die('Vui lòng nhập số hợp lệ cho loại, giá và giá sale');
+            }
+
+            Product::update($product_id, [
+                'name'        => $name,
+                'slug'        => null,
+                'thumbnail'   => $thumbnail,
+                'price'       => (float) $price,
+                'sale_price'  => (float) $salePrice,
+                'category_id' => (int) $categoryId,
+                'brand_id'    => 1,
+                'description' => $description,
+                'stock'       => 0,
+                'is_active'   => 1,
+                'is_featured' => 0,
+            ]);
             header('Location: ' . BASE_URL_ADMIN . '?act=product-list');
             exit();
         }

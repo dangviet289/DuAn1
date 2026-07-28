@@ -332,6 +332,50 @@ $isStaffUser = isStaff();
             color: #4C6B2C;
         }
 
+        .product-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--cream);
+        }
+
+        .placeholder-thumb {
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            border: 1px dashed var(--line);
+            color: var(--ink-soft);
+            font-size: 12px;
+            background: var(--cream);
+        }
+
+        .product-price {
+            font-weight: 700;
+            color: var(--crate-green);
+            white-space: nowrap;
+        }
+
+        .product-price.sale {
+            color: var(--papaya-dark);
+        }
+
+        .product-desc {
+            max-width: 260px;
+            color: var(--ink-soft);
+            font-size: 13px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
         .row-actions {
             display: flex;
             gap: 8px;
@@ -401,14 +445,13 @@ $isStaffUser = isStaff();
     <div class="shell">
         <aside class="sidebar">
             <div class="brand">
-                <span class="brand-mark">🍊</span>
-                <span class="brand-word">Vườn Tươi</span>
+                <span class="brand-word">VietPhone</span>
             </div>
             <nav>
-                <a href="#" class="active">🧺 Sản phẩm</a>
-                <a href="#">📦 Đơn hàng</a>
-                <a href="#">👤 Khách hàng</a>
-                <a href="#">🏷️ Khuyến mãi</a>
+                <a href="<?= BASE_URL_ADMIN ?>?act=product-list" class="active">🧺 Sản phẩm</a>
+                <a href="<?= BASE_URL_ADMIN ?>?act=order-list">📦 Đơn hàng</a>
+                <a href="<?= BASE_URL_ADMIN ?>?act=user-list">👤 Khách hàng</a>
+                <a href="<?= BASE_URL_ADMIN ?>?act=coupon-list">🏷️ Khuyến mãi</a>
             </nav>
             <div class="back-home">
                 <a href="<?= BASE_URL ?>">← Về trang chủ</a>
@@ -479,10 +522,14 @@ $isStaffUser = isStaff();
                         <table class="product-table" id="productTable">
                             <thead>
                                 <tr>
-                                    <th style="width: 12%;">Mã SP</th>
-                                    <th style="width: 40%;">Tên sản phẩm</th>
-                                    <th style="width: 20%;">Loại</th>
-                                    <th style="width: 28%;">Thao tác</th>
+                                    <th style="width: 8%;">Mã SP</th>
+                                    <th style="width: 20%;">Tên sản phẩm</th>
+                                    <th style="width: 10%;">Loại</th>
+                                    <th style="width: 8%;">Ảnh</th>
+                                    <th style="width: 10%;">Giá gốc</th>
+                                    <th style="width: 10%;">Giá sale</th>
+                                    <th style="width: 22%;">Mô tả</th>
+                                    <th style="width: 12%;">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -493,16 +540,22 @@ $isStaffUser = isStaff();
                                         <td class="product-name"><?= htmlspecialchars($product['name'] ?? '') ?></td>
                                         <td><span class="type-badge"><?= htmlspecialchars($product['type'] ?? '') ?></span></td>
                                         <td>
+                                            <?php if (!empty($product['thumbnail'])) : ?>
+                                                <img src="<?= htmlspecialchars($product['thumbnail']) ?>" alt="<?= htmlspecialchars($product['name'] ?? '') ?>" class="product-thumb">
+                                            <?php else : ?>
+                                                <div class="placeholder-thumb">No image</div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="product-price"><?= number_format((float) ($product['price'] ?? 0), 0, ',', '.') ?>₫</td>
+                                        <td class="product-price sale"><?= number_format((float) ($product['sale_price'] ?? 0), 0, ',', '.') ?>₫</td>
+                                        <td><div class="product-desc"><?= htmlspecialchars($product['description'] ?? '') ?></div></td>
+                                        <td>
                                             <div class="row-actions">
-                                                <?php if (!$isStaffUser && $productId > 0) : ?>
-                                                    <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&product_id=<?= $productId ?>"
-                                                       class="action-edit">✏️ Sửa</a>
-                                                    <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&product_id=<?= $productId ?>"
-                                                       class="action-delete"
-                                                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">🗑️ Xóa</a>
-                                                <?php else : ?>
-                                                    <span class="text-secondary">Không có quyền</span>
-                                                <?php endif; ?>
+                                                <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&product_id=<?= $product['product_id'] ?>"
+                                                   class="action-edit">✏️ Sửa</a>
+                                                <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&product_id=<?= $product['product_id'] ?>"
+                                                   class="action-delete"
+                                                   onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">🗑️ Xóa</a>
                                             </div>
                                         </td>
                                     </tr>

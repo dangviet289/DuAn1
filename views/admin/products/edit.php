@@ -44,7 +44,7 @@
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <div class="form-container">
-                    <form method="POST" action="<?= BASE_URL_ADMIN ?>?act=product-update">
+                    <form method="POST" action="<?= BASE_URL_ADMIN ?>?act=product-update" enctype="multipart/form-data">
                         <input type="hidden" name="product_id" value="<?= $product['product_id'] ?? $product['id'] ?? '' ?>">
 
                         <div class="mb-3">
@@ -56,11 +56,56 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="type" class="form-label">
+                            <label for="category_id" class="form-label">
                                 <strong>Loại <span class="text-danger">*</span></strong>
                             </label>
-                            <input type="number" class="form-control" id="type" name="type" required 
-                                   value="<?= $product['type'] ?? $product['category_id'] ?? '' ?>">
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="">Chọn loại sản phẩm</option>
+                                <?php if (!empty($categories)) : ?>
+                                    <?php foreach ($categories as $category) : ?>
+                                        <option value="<?= (int) $category['id'] ?>"
+                                            <?= ((int) ($product['category_id'] ?? 0) === (int) $category['id']) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($category['name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="thumbnail" class="form-label">
+                                <strong>Ảnh <span class="text-danger">*</span></strong>
+                            </label>
+                            <input type="file" class="form-control" id="thumbnail" name="thumbnail" accept="image/*">
+                            <?php if (!empty($product['thumbnail'])) : ?>
+                                <div class="mt-2">
+                                    <small class="text-muted">Ảnh hiện tại:</small><br>
+                                    <img src="<?= htmlspecialchars($product['thumbnail']) ?>" alt="Current thumbnail" style="max-width: 120px; max-height: 120px; object-fit: cover; border-radius: 8px; margin-top: 6px;">
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price" class="form-label">
+                                <strong>Giá gốc <span class="text-danger">*</span></strong>
+                            </label>
+                            <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" required 
+                                   value="<?= htmlspecialchars($product['price'] ?? '') ?>">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="sale_price" class="form-label">
+                                <strong>Giá sale <span class="text-danger">*</span></strong>
+                            </label>
+                            <input type="number" class="form-control" id="sale_price" name="sale_price" min="0" step="0.01" required 
+                                   value="<?= htmlspecialchars($product['sale_price'] ?? '') ?>">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <strong>Miêu tả <span class="text-danger">*</span></strong>
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required><?= htmlspecialchars($product['description'] ?? '') ?></textarea>
                         </div>
 
                         <div class="d-flex gap-2">
