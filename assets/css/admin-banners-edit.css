@@ -1,0 +1,176 @@
+:root {
+            --crate-green: #0f172a;
+            --crate-green-light: #1e293b;
+            --papaya: #FD8201;
+            --papaya-dark: #D86D00;
+            --cream: #f8fafc;
+            --paper: #FFFFFF;
+            --ink: #0f172a;
+            --ink-soft: #64748b;
+            --line: #e2e8f0;
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: 'Manrope', system-ui, sans-serif;
+        }
+
+        .shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: var(--crate-green);
+            color: #F1EFE6;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .sidebar .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .sidebar .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--papaya);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar nav a {
+            color: #CFE0D4;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .sidebar nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .sidebar nav a.active {
+            background: var(--crate-green-light);
+            color: #fff;
+            box-shadow: inset 3px 0 0 var(--papaya);
+        }
+
+        .sidebar .back-home {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding-top: 16px;
+        }
+
+        .sidebar .back-home a {
+            color: #CFE0D4;
+            text-decoration: none;
+            font-size: 13.5px;
+        }
+
+        .sidebar .back-home a:hover { color: #fff; }
+
+        .main {
+            flex: 1;
+            padding: 32px 40px 60px;
+            max-width: 1180px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 28px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .topbar .eyebrow {
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--papaya-dark);
+            margin-bottom: 6px;
+        }
+
+        .topbar h1 {
+            font-size: 30px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--crate-green);
+        }
+
+        .topbar p {
+            margin: 6px 0 0;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+        }
+
+        .card-panel {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .form-card {
+            background: var(--paper);
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .form-card h2 {
+            margin-bottom: 1rem;
+            color: var(--crate-green);
+        }
+
+        .panel-footer {
+            margin-top: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .img-preview {
+            width: 100%;
+            max-width: 360px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            object-fit: cover;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { padding: 24px; }
+            .topbar { flex-direction: column; align-items: stretch; }
+        }

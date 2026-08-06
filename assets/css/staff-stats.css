@@ -1,0 +1,9 @@
+body { background: #f8fafc; font-family: Arial, sans-serif; }
+        .panel { max-width: 1000px; margin: 40px auto; background: white; border-radius: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .stat-card { background: linear-gradient(135deg, #FD8201 0%, #FF5A00 100%); color: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; text-align: center; }
+        .stat-card.orders { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card.customers { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-card.products { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .stat-value { font-size: 36px; font-weight: bold; }
+        .stat-label { font-size: 14px; margin-top: 8px; opacity: 0.9; }
+.stat-card.revenue { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }

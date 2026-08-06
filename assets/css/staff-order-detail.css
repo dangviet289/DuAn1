@@ -1,0 +1,5 @@
+body { background: #f8fafc; font-family: Arial, sans-serif; }
+        .panel { max-width: 1000px; margin: 40px auto; background: white; border-radius: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .info-section { background: #f8fafc; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .label-info { font-weight: 600; color: #555; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        table { font-size: 14px; }
