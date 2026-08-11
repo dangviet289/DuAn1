@@ -1,0 +1,8 @@
+body { background: #f8fafc; font-family: Arial, sans-serif; }
+        .panel { max-width: 1200px; margin: 40px auto; background: white; border-radius: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        table { font-size: 14px; }
+        .badge-status { padding: 6px 12px; border-radius: 999px; font-weight: 600; }
+        .status-pending { background: #fef08a; color: #92400e; }
+        .status-processing { background: #bfdbfe; color: #1e40af; }
+        .status-completed { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #7f1d1d; }

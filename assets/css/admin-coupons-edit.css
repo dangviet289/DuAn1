@@ -1,0 +1,13 @@
+:root { --crate-green: #0f172a; --crate-green-light: #1e293b; --papaya: #FD8201; --papaya-dark: #D86D00; --cream: #f8fafc; --paper: #FFFFFF; --ink: #0f172a; --ink-soft: #64748b; --line: #e2e8f0; --radius: 14px; }
+        body { background: var(--cream); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif; margin: 0; }
+        h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; }
+        .page-shell { min-height: 100vh; padding: 32px 20px 48px; }
+        .container-card { max-width: 980px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+        .page-head { padding: 24px 28px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .page-head h1 { margin: 0; font-size: 26px; color: var(--crate-green); }
+        .page-head p { margin: 6px 0 0; color: var(--ink-soft); }
+        .page-body { padding: 28px; }
+        .form-label { font-weight: 600; color: var(--crate-green); }
+        .form-control, .form-select { border-radius: 10px; border: 1px solid var(--line); padding: 10px 12px; }
+        .btn-primary { background: var(--papaya); border-color: var(--papaya); }
+        .btn-primary:hover { background: var(--papaya-dark); border-color: var(--papaya-dark); }
