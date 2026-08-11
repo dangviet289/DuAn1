@@ -5,8 +5,13 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
 }
 $currentAct = (string) ($_GET['act'] ?? '/');
 $isAuthenticated = isLoggedIn();
+$accessFlash = pullFlashMessage('access');
 ?>
 <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/components-header.css?v=20260806">
+
+<?php if ($accessFlash) : ?>
+    <div class="storefront-access-alert" role="alert"><?= e($accessFlash['message'] ?? 'Bạn không có quyền truy cập.') ?></div>
+<?php endif; ?>
 
 <header class="storefront-header">
     <div class="storefront-topbar">

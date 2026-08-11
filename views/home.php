@@ -47,7 +47,8 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/home.css?v=20260806">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/storefront-common.css?v=20260812b">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/home.css?v=20260812e">
 </head>
 
 <body>
@@ -125,11 +126,7 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
                     <?php foreach ($homeCategories as $category) : ?>
                         <a class="cat-card" href="<?= BASE_URL ?>?act=category&amp;slug=<?= urlencode($category['slug']) ?>">
                             <div class="cat-icon">
-                                <?php if (!empty($category['image'])) : ?>
-                                    <img class="category-icon-image" src="<?= htmlspecialchars($category['image']) ?>" alt="<?= htmlspecialchars($category['name']) ?>">
-                                <?php else : ?>
-                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.2"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg>
-                                <?php endif; ?>
+                                <?= resolveCategoryHomeIcon((string) ($category['slug'] ?? ''), $category['image'] ?? null) ?>
                             </div>
                             <div class="cat-text">
                                 <h3><?= htmlspecialchars($category['name']) ?></h3>
@@ -163,7 +160,7 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
                             <div class="p-media">
                                 <?php if ($percent > 0) : ?><span class="p-badge">-<?= $percent ?>%</span><?php endif; ?>
                                 <?php if (!empty($product['thumbnail'])) : ?>
-                                    <img src="<?= htmlspecialchars($product['thumbnail']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+                                    <img src="<?= e(normalizeProductImageUrl($product['thumbnail'])) ?>" alt="<?= e($product['name']) ?>">
                                 <?php else : ?>
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
                                 <?php endif; ?>
@@ -208,7 +205,7 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
                             <div class="rank r<?= min(5, $index + 1) ?>"><?= $index + 1 ?></div>
                             <div class="top5-thumb">
                                 <?php if (!empty($product['thumbnail'])) : ?>
-                                    <img src="<?= htmlspecialchars($product['thumbnail']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
+                                    <img src="<?= e(normalizeProductImageUrl($product['thumbnail'])) ?>" alt="<?= e($product['name']) ?>">
                                 <?php else : ?>
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
                                 <?php endif; ?>

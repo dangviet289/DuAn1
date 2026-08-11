@@ -12,8 +12,7 @@ if (isAdmin()) {
 }
 
 if (!isStaff()) {
-    header('Location: ' . BASE_URL);
-    exit;
+    denyAccess('Bạn không có quyền truy cập.');
 }
 
 require_once __DIR__ . '/../views/staff/dashboard.php';

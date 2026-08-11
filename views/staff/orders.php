@@ -15,6 +15,7 @@ if (empty($_SESSION['user_id'])) {
 </head>
 <body>
     <div class="panel">
+        <?php require __DIR__ . '/_flash.php'; ?>
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>📦 Danh sách đơn hàng</h2>
             <a href="<?= BASE_URL ?>?act=staff-dashboard" class="btn btn-outline-secondary">← Quay lại</a>
@@ -40,7 +41,7 @@ if (empty($_SESSION['user_id'])) {
                                 <td><?= e($order['full_name'] ?? 'Khách không xác định') ?></td>
                                 <td>
                                     <span class="badge-status status-<?= strtolower($order['status']) ?>">
-                                        <?= ucfirst($order['status'] ?? 'unknown') ?>
+                                        <?= e(orderStatusLabel($order['status'] ?? 'pending')) ?>
                                     </span>
                                 </td>
                                 <td><?= number_format($order['total_amount'] ?? 0, 0, ',', '.') ?> đ</td>

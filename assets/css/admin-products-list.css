@@ -372,10 +372,11 @@
         .product-thumb {
             width: 56px;
             height: 56px;
-            object-fit: cover;
+            padding: 4px;
+            object-fit: contain;
             border-radius: 10px;
             border: 1px solid var(--line);
-            background: var(--cream);
+            background: #fff;
         }
 
         .placeholder-thumb {

@@ -31,13 +31,14 @@ require_once './controllers/StaffController.php';
 require_once './controllers/CheckoutController.php';
 require_once './controllers/AccountController.php';
 require_once './controllers/ContentController.php';
+require_once './controllers/AdminStatsController.php';
 
 // Require toàn bộ file Models
 require_once './models/Product.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
-$adminRoutes = ['product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'admin-order-detail', 'admin-order-confirm', 'user-list', 'user-update-role', 'user-update-status'];
+$adminRoutes = ['admin-stats', 'product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'admin-order-detail', 'admin-order-confirm', 'user-list', 'user-update-role', 'user-update-status'];
 $staffRoutes = ['staff-dashboard', 'staff-orders', 'staff-order-detail', 'staff-customers', 'staff-reviews', 'staff-stats'];
 
 refreshAuthenticatedUser();
@@ -79,6 +80,10 @@ switch ($act) {
         break;
     
     // Admin Routes
+    case 'admin-stats':
+        (new AdminStatsController())->index();
+        break;
+
     case 'product-list':
         (new AdminProductController())->list();
         break;

@@ -70,7 +70,7 @@ include PATH_ROOT . 'views/components/header.php';
             <div class="summary-products">
                 <?php foreach ($cartItems as $item) : ?>
                     <div class="summary-product">
-                        <img src="<?= e($item['thumbnail']) ?>" alt="">
+                        <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="">
                         <div><strong><?= e($item['name']) ?></strong><span><?= e(implode(' · ', array_filter([$item['color'], $item['storage']]))) ?> · x<?= (int) $item['quantity'] ?></span></div>
                         <b><?= formatVnd($item['price'] * $item['quantity']) ?></b>
                     </div>

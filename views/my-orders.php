@@ -43,9 +43,18 @@ include PATH_ROOT . 'views/components/header.php';
                     <div class="order-card__body">
                         <div class="order-products">
                             <?php foreach (array_slice($order['items'], 0, 3) as $item) : ?>
-                                <div class="order-product">
-                                    <a href="<?= !empty($item['slug']) ? BASE_URL . '?act=product-detail&amp;slug=' . urlencode($item['slug']) : '#' ?>"><img src="<?= e($item['thumbnail'] ?? '') ?>" alt=""></a>
-                                    <div><strong><?= e($item['product_name'] ?? 'Sản phẩm') ?></strong><span><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></span></div>
+                                <div class="summary-product order-product">
+                                    <img class="product-thumb" src="<?= e(normalizeProductImageUrl($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['product_name'] ?? 'Sản phẩm') ?>">
+                                    <div>
+                                        <strong>
+                                            <?php if (!empty($item['slug'])) : ?>
+                                                <a href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($item['slug']) ?>"><?= e($item['product_name'] ?? 'Sản phẩm') ?></a>
+                                            <?php else : ?>
+                                                <?= e($item['product_name'] ?? 'Sản phẩm') ?>
+                                            <?php endif; ?>
+                                        </strong>
+                                        <span><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></span>
+                                    </div>
                                     <b><?= formatVnd(((float) ($item['price'] ?? 0)) * ((int) ($item['quantity'] ?? 1))) ?></b>
                                 </div>
                             <?php endforeach; ?>
