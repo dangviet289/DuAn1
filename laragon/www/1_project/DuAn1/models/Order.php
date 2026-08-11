@@ -156,6 +156,22 @@ class Order
         return $stmt->fetchAll();
     }
 
+    public static function getById(int $orderId): ?array
+    {
+        $conn = connectDB();
+        $stmt = $conn->prepare(
+            'SELECT o.*, u.full_name AS customer_name, u.email AS customer_email
+             FROM orders o
+             LEFT JOIN users u ON u.id = o.user_id
+             WHERE o.id = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$orderId]);
+        $order = $stmt->fetch();
+
+        return $order ?: null;
+    }
+
     public static function getByIdAndUserId(int $orderId, int $userId)
     {
         $conn = connectDB();
@@ -164,13 +180,28 @@ class Order
         return $stmt->fetch();
     }
 
+    public static function updateStatus(int $orderId, string $status): bool
+    {
+        $allowed = ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'];
+        if (!in_array($status, $allowed, true)) {
+            return false;
+        }
+
+        $conn = connectDB();
+        $stmt = $conn->prepare('UPDATE orders SET status = ? WHERE id = ?');
+        $stmt->execute([$status, $orderId]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     public static function getItemsByOrderId(int $orderId): array
     {
         $conn = connectDB();
         $stmt = $conn->prepare(
-            'SELECT oi.*, p.thumbnail, p.slug
+            'SELECT oi.*, p.thumbnail, p.slug, pv.sku AS variant_sku
              FROM order_items oi
              LEFT JOIN products p ON p.id = oi.product_id
+             LEFT JOIN product_variants pv ON pv.id = oi.variant_id
              WHERE oi.order_id = ?
              ORDER BY oi.id ASC'
         );

@@ -14,7 +14,7 @@ class AdminCouponController
     public function showCreate()
     {
         requireAdminAccess();
-        require_once './views/admin/coupons/create.php';
+        adminView('coupons/create.php');
     }
 
     public function store()
@@ -59,7 +59,7 @@ class AdminCouponController
             exit();
         }
 
-        require_once './views/admin/coupons/edit.php';
+        adminView('coupons/edit.php', compact('coupon'));
     }
 
     public function update()

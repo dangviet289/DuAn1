@@ -1,27 +1,19 @@
 <?php
-$lastOrder = $_SESSION['last_order'] ?? null;
-$successMsg = $_SESSION['checkout_success'] ?? 'Đặt hàng thành công.';
-unset($_SESSION['checkout_success'], $_SESSION['last_order']);
+$pageTitle = 'Đặt hàng thành công - VietPhone';
+$pageCss = ['order-success.css'];
+$checkoutStep = 3;
+$successMsg = $successMsg ?? 'Đặt hàng thành công!';
+$lastOrder = $lastOrder ?? null;
+storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
+include PATH_ROOT . 'views/components/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đặt hàng thành công - VietPhone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/order-success.css?v=20260806">
-</head>
-<body>
-<?php include './views/components/header.php'; ?>
-<main class="success-shell">
+<main class="success-shell storefront-page">
+    <?php storefrontComponent('checkout-steps', compact('checkoutStep')); ?>
     <section class="success-card">
         <div class="success-icon" aria-hidden="true">✓</div>
         <span class="eyebrow">Hoàn tất</span>
-        <h1>Đặt hàng thành công!</h1>
-        <p class="success-message"><?= e($successMsg) ?> Chúng tôi sẽ sớm liên hệ xác nhận.</p>
+        <h1>Cảm ơn bạn đã đặt hàng!</h1>
+        <p class="success-message"><?= e($successMsg) ?> Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.</p>
 
         <?php if ($lastOrder) : ?>
             <div class="success-grid">
@@ -35,14 +27,25 @@ unset($_SESSION['checkout_success'], $_SESSION['last_order']);
                         <dt>Tổng tiền</dt><dd class="success-total"><?= formatVnd($lastOrder['total']) ?></dd>
                     </dl>
                     <?php if (($lastOrder['payment_method'] ?? '') === 'bank_transfer') : ?>
-                        <div class="bank-note"><strong>Thông tin chuyển khoản</strong><span>Vietcombank · 0123456789 · VIETPHONE</span><small>Nội dung: VP<?= (int) $lastOrder['id'] ?> + Số điện thoại</small></div>
+                        <div class="bank-note">
+                            <strong>Thông tin chuyển khoản</strong>
+                            <span>Vietcombank · 0123456789 · VIETPHONE</span>
+                            <small>Nội dung chuyển khoản: VP<?= (int) $lastOrder['id'] ?> + Số điện thoại</small>
+                        </div>
                     <?php endif; ?>
                 </section>
                 <section>
                     <h2>Sản phẩm đã đặt</h2>
                     <div class="success-products">
                         <?php foreach ($lastOrder['items'] as $item) : ?>
-                            <div><img src="<?= e($item['thumbnail'] ?? '') ?>" alt=""><span><strong><?= e($item['name'] ?? 'Sản phẩm') ?></strong><small><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></small></span><b><?= formatVnd(($item['price'] ?? 0) * ($item['quantity'] ?? 1)) ?></b></div>
+                            <div>
+                                <img src="<?= e($item['thumbnail'] ?? '') ?>" alt="">
+                                <span>
+                                    <strong><?= e($item['name'] ?? 'Sản phẩm') ?></strong>
+                                    <small><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></small>
+                                </span>
+                                <b><?= formatVnd(($item['price'] ?? 0) * ($item['quantity'] ?? 1)) ?></b>
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 </section>
@@ -51,9 +54,13 @@ unset($_SESSION['checkout_success'], $_SESSION['last_order']);
             <p class="missing-order">Thông tin đơn hàng đã được lưu trong mục “Đơn hàng của tôi”.</p>
         <?php endif; ?>
 
-        <div class="success-actions"><a class="primary" href="<?= BASE_URL ?>?act=my-orders">Xem đơn hàng của tôi</a><a href="<?= BASE_URL ?>?act=products">Tiếp tục mua sắm</a></div>
+        <div class="success-actions">
+            <a class="primary" href="<?= BASE_URL ?>?act=order-detail&amp;id=<?= (int) ($lastOrder['id'] ?? 0) ?>">Xem chi tiết đơn</a>
+            <a href="<?= BASE_URL ?>?act=my-orders">Đơn hàng của tôi</a>
+            <a href="<?= BASE_URL ?>?act=products">Tiếp tục mua sắm</a>
+        </div>
     </section>
 </main>
-<?php include './views/components/footer.php'; ?>
+<?php include PATH_ROOT . 'views/components/footer.php'; ?>
 </body>
 </html>

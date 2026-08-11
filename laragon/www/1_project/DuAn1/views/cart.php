@@ -1,35 +1,28 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giỏ hàng - VietPhone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/cart.css?v=20260806">
-</head>
-<body>
-<?php include './views/components/header.php'; ?>
+<?php
+$pageTitle = 'Giỏ hàng - VietPhone';
+$pageCss = ['cart.css'];
+$checkoutStep = 1;
+storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
+include PATH_ROOT . 'views/components/header.php';
+?>
 
-<main class="cart-shell">
+<main class="cart-shell storefront-page">
     <nav class="page-breadcrumb"><a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><span>Giỏ hàng</span></nav>
+    <?php storefrontComponent('checkout-steps', compact('checkoutStep')); ?>
     <div class="cart-title-row">
         <div><span class="eyebrow">Mua sắm</span><h1>Giỏ hàng của bạn</h1></div>
         <?php if ($cartItems) : ?><span><?= count($cartItems) ?> loại sản phẩm</span><?php endif; ?>
     </div>
 
-    <?php if ($checkoutError) : ?><div class="cart-notice error" role="alert"><?= e($checkoutError) ?></div><?php endif; ?>
-    <?php if ($checkoutSuccess) : ?><div class="cart-notice success" role="status"><?= e($checkoutSuccess) ?></div><?php endif; ?>
+    <?php if ($checkoutError) : storefrontComponent('storefront-alert', ['alertType' => 'error', 'alertMessage' => $checkoutError]); endif; ?>
+    <?php if ($checkoutSuccess) : storefrontComponent('storefront-alert', ['alertType' => 'success', 'alertMessage' => $checkoutSuccess]); endif; ?>
 
     <?php if (!$cartItems) : ?>
-        <section class="empty-cart">
-            <div class="empty-cart__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1"></circle><circle cx="19" cy="20" r="1"></circle><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 2-1.6L21 7H6"></path></svg>
-            </div>
+        <section class="storefront-empty">
+            <div class="storefront-empty__icon" aria-hidden="true">🛒</div>
             <h2>Giỏ hàng đang trống</h2>
             <p>Khám phá điện thoại, laptop và những ưu đãi mới nhất.</p>
-            <a href="<?= BASE_URL ?>?act=products">Khám phá sản phẩm</a>
+            <a class="btn-brand" href="<?= BASE_URL ?>?act=products">Khám phá sản phẩm</a>
         </section>
     <?php else : ?>
         <div class="cart-layout">
@@ -106,7 +99,7 @@
     <?php endif; ?>
 </main>
 
-<?php include './views/components/footer.php'; ?>
+<?php include PATH_ROOT . 'views/components/footer.php'; ?>
 <script>
 document.querySelectorAll('[data-quantity-change]').forEach(function (button) {
     button.addEventListener('click', function () {

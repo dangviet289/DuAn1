@@ -2,6 +2,8 @@
 
 session_start();
 
+chdir(__DIR__ . '/..');
+
 require_once __DIR__ . '/../commons/env.php';
 require_once __DIR__ . '/../commons/function.php';
 require_once __DIR__ . '/../controllers/AdminBannerController.php';

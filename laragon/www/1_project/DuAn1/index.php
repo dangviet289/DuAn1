@@ -1,5 +1,7 @@
 <?php 
 
+chdir(__DIR__);
+
 // Khởi tạo session an toàn cho khu vực khách hàng.
 $requestUsesHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 session_set_cookie_params([
@@ -35,7 +37,7 @@ require_once './models/Product.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
-$adminRoutes = ['product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'user-list', 'user-update-role', 'user-update-status'];
+$adminRoutes = ['product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'admin-order-detail', 'admin-order-confirm', 'user-list', 'user-update-role', 'user-update-status'];
 $staffRoutes = ['staff-dashboard', 'staff-orders', 'staff-order-detail', 'staff-customers', 'staff-reviews', 'staff-stats'];
 
 refreshAuthenticatedUser();
@@ -131,6 +133,14 @@ switch ($act) {
         (new AdminOrderController())->list();
         break;
 
+    case 'admin-order-detail':
+        (new AdminOrderController())->detail();
+        break;
+
+    case 'admin-order-confirm':
+        (new AdminOrderController())->confirm();
+        break;
+
     // User Routes
     case 'user-list':
         (new AdminUserController())->list();
@@ -190,7 +200,7 @@ switch ($act) {
         break;
 
     case 'order-success':
-        require_once './views/order-success.php';
+        (new CheckoutController())->orderSuccess();
         break;
 
     // Staff Routes

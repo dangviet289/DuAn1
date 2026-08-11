@@ -283,6 +283,27 @@ class CheckoutController
         exit;
     }
 
+    public function orderSuccess(): void
+    {
+        if (!isLoggedIn()) {
+            $_SESSION['auth_error'] = 'Vui lòng đăng nhập để xem kết quả đặt hàng.';
+            header('Location: ' . BASE_URL . '?act=login');
+            exit;
+        }
+
+        $lastOrder = $_SESSION['last_order'] ?? null;
+        if (!is_array($lastOrder) || empty($lastOrder['id'])) {
+            setFlashMessage('orders', 'info', 'Đơn hàng của bạn đã được lưu. Bạn có thể xem trong mục Đơn hàng của tôi.');
+            header('Location: ' . BASE_URL . '?act=my-orders');
+            exit;
+        }
+
+        $successMsg = (string) ($_SESSION['checkout_success'] ?? 'Đặt hàng thành công!');
+        unset($_SESSION['checkout_success'], $_SESSION['last_order']);
+        $checkoutStep = 3;
+        require './views/order-success.php';
+    }
+
     public function myOrders(): void
     {
         $this->requireLoginForOrders();

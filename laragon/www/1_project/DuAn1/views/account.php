@@ -1,18 +1,11 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thông tin tài khoản - VietPhone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/account.css?v=20260806">
-</head>
-<body>
-<?php include './views/components/header.php'; ?>
+<?php
+$pageTitle = 'Thông tin tài khoản - VietPhone';
+$pageCss = ['account.css'];
+storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
+include PATH_ROOT . 'views/components/header.php';
+?>
 
-<main class="account-shell">
+<main class="account-shell storefront-page">
     <nav class="page-breadcrumb" aria-label="Đường dẫn">
         <a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><span>Tài khoản</span>
     </nav>
@@ -35,9 +28,7 @@
         </aside>
 
         <div class="account-content">
-            <?php if ($accountFlash) : ?>
-                <div class="account-notice <?= e($accountFlash['type']) ?>" role="status"><?= e($accountFlash['message']) ?></div>
-            <?php endif; ?>
+            <?php if ($accountFlash) : storefrontComponent('storefront-alert', ['alertType' => $accountFlash['type'], 'alertMessage' => $accountFlash['message']]); endif; ?>
 
             <section class="account-card">
                 <div class="account-card__head">
@@ -60,13 +51,13 @@
                     <details class="address-create">
                         <summary class="outline-button">+ Thêm địa chỉ</summary>
                         <div class="address-editor address-editor--new">
-                            <?php $addressItem = null; include './views/components/address-form.php'; ?>
+                            <?php $addressItem = null; include PATH_ROOT . 'views/components/address-form.php'; ?>
                         </div>
                     </details>
                 </div>
 
                 <?php if (!$addresses) : ?>
-                    <div class="empty-address"><strong>Chưa có địa chỉ nhận hàng</strong><span>Thêm địa chỉ để đặt hàng nhanh hơn.</span></div>
+                    <div class="empty-address"><strong>Chưa có địa chỉ nhận hàng</strong><span>Thêm địa chỉ để đặt hàng nhanh hơn ở bước thanh toán.</span></div>
                 <?php else : ?>
                     <div class="address-list">
                         <?php foreach ($addresses as $addressItem) : ?>
@@ -82,7 +73,7 @@
                                 <div class="address-card__actions">
                                     <details>
                                         <summary>Sửa</summary>
-                                        <div class="address-editor"><?php include './views/components/address-form.php'; ?></div>
+                                        <div class="address-editor"><?php include PATH_ROOT . 'views/components/address-form.php'; ?></div>
                                     </details>
                                     <form method="post" action="<?= BASE_URL ?>?act=address-delete" onsubmit="return confirm('Xóa địa chỉ này?')">
                                         <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -110,6 +101,6 @@
     </div>
 </main>
 
-<?php include './views/components/footer.php'; ?>
+<?php include PATH_ROOT . 'views/components/footer.php'; ?>
 </body>
 </html>

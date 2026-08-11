@@ -13,6 +13,8 @@ class AdminBannerController
     public function showCreate()
     {
         requireAdminAccess();
+        $bannerImages = getBannerImageLibrary();
+        $currentImage = '';
         require_once __DIR__ . '/../views/admin/banners/create.php';
     }
 
@@ -26,8 +28,8 @@ class AdminBannerController
 
         $data = $this->bannerDataFromRequest();
 
-        if (empty($data['image'])) {
-            die('Vui lòng nhập URL ảnh banner.');
+        if ($data['image'] === '') {
+            die('Vui lòng chọn ảnh banner từ thư viện, tải lên hoặc nhập URL.');
         }
 
         AdminBanner::create($data);
@@ -50,6 +52,8 @@ class AdminBannerController
             exit();
         }
 
+        $bannerImages = getBannerImageLibrary();
+        $currentImage = (string) ($banner['image'] ?? '');
         require_once __DIR__ . '/../views/admin/banners/edit.php';
     }
 
@@ -62,10 +66,10 @@ class AdminBannerController
         }
 
         $bannerId = $_POST['id'] ?? null;
-        $data = $this->bannerDataFromRequest();
+        $data = $this->bannerDataFromRequest($this->existingBannerImage($bannerId));
 
-        if (!$bannerId || empty($data['image'])) {
-            die('Vui lòng nhập URL ảnh banner.');
+        if (!$bannerId || $data['image'] === '') {
+            die('Vui lòng chọn ảnh banner từ thư viện, tải lên hoặc nhập URL.');
         }
 
         AdminBanner::update($bannerId, $data);
@@ -87,10 +91,24 @@ class AdminBannerController
         exit();
     }
 
-    private function bannerDataFromRequest()
+    private function existingBannerImage($bannerId): ?string
+    {
+        if (!$bannerId) {
+            return null;
+        }
+
+        $banner = AdminBanner::getById($bannerId);
+        return is_array($banner) ? ($banner['image'] ?? null) : null;
+    }
+
+    private function bannerDataFromRequest(?string $existingImage = null)
     {
         return [
-            'image' => trim((string) ($_POST['image'] ?? '')),
+            'image' => resolveBannerImage(
+                $_POST['image'] ?? '',
+                $_FILES['image_file'] ?? null,
+                $existingImage
+            ),
             'link' => trim((string) ($_POST['link'] ?? '')) ?: null,
             'title' => trim((string) ($_POST['title'] ?? '')) ?: null,
             'is_active' => isset($_POST['is_active']) ? 1 : 0,

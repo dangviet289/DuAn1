@@ -26,7 +26,20 @@ class AdminProductController
             'id' => '', 'sku' => '', 'color' => '', 'storage' => '',
             'price' => '', 'stock' => 0,
         ]];
-        require_once './views/admin/products/create.php';
+        $productImages = getProductImageLibrary();
+        $product = [];
+        adminView('products/form.php', compact(
+            'categories',
+            'specificationFieldGroups',
+            'specificationValues',
+            'variants',
+            'productImages',
+            'product'
+        ) + [
+            'formMode' => 'create',
+            'pageTitle' => 'Thêm sản phẩm mới',
+            'formAction' => BASE_URL_ADMIN . '?act=product-store',
+        ]);
     }
 
     public function store()
@@ -41,7 +54,10 @@ class AdminProductController
             $name = trim((string) ($_POST['name'] ?? ''));
             $categoryId = (int) ($_POST['category_id'] ?? 0);
             $description = trim((string) ($_POST['description'] ?? ''));
-            $thumbnail = uploadImageFile($_FILES['thumbnail'] ?? null);
+            $thumbnail = resolveProductThumbnail(
+                $_POST['thumbnail_url'] ?? '',
+                $_FILES['thumbnail'] ?? null
+            );
             $variants = $this->variantsFromRequest($name);
 
             if ($name === '' || $categoryId <= 0 || $thumbnail === '' || $description === '') {
@@ -110,7 +126,15 @@ class AdminProductController
             ]];
         }
 
-        require_once './views/admin/products/edit.php';
+        $productImages = getProductImageLibrary();
+        adminView('products/edit.php', compact(
+            'product',
+            'categories',
+            'specificationValues',
+            'specificationFieldGroups',
+            'variants',
+            'productImages'
+        ));
     }
 
     public function update()
@@ -131,7 +155,8 @@ class AdminProductController
             $name = trim((string) ($_POST['name'] ?? ''));
             $categoryId = (int) ($_POST['category_id'] ?? 0);
             $description = trim((string) ($_POST['description'] ?? ''));
-            $thumbnail = uploadImageFile(
+            $thumbnail = resolveProductThumbnail(
+                $_POST['thumbnail_url'] ?? '',
                 $_FILES['thumbnail'] ?? null,
                 $existingProduct['thumbnail'] ?? null
             );

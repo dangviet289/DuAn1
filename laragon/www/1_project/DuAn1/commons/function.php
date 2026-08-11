@@ -84,6 +84,38 @@ function pullFlashMessage($key)
     return $flash;
 }
 
+function storefrontComponent(string $component, array $data = []): void
+{
+    if ($data !== []) {
+        extract($data, EXTR_SKIP);
+    }
+
+    require PATH_ROOT . 'views/components/' . $component . '.php';
+}
+
+function renderStorefrontPage(string $view, array $data = []): void
+{
+    if ($data !== []) {
+        extract($data, EXTR_SKIP);
+    }
+
+    require PATH_ROOT . 'views/' . ltrim(str_replace('\\', '/', $view), '/');
+}
+
+function renderUserError(string $title, string $message, ?string $backUrl = null, ?string $backLabel = null): void
+{
+    if ($backUrl === null) {
+        $backUrl = BASE_URL;
+    }
+    if ($backLabel === null) {
+        $backLabel = 'Quay về trang chủ';
+    }
+
+    http_response_code(422);
+    renderStorefrontPage('errors/general.php', compact('title', 'message', 'backUrl', 'backLabel'));
+    exit;
+}
+
 function formatVnd($value)
 {
     return number_format((float) $value, 0, ',', '.') . 'đ';
@@ -126,6 +158,222 @@ function paymentStatusLabel($status)
         'paid' => 'Đã thanh toán',
         'refunded' => 'Đã hoàn tiền',
     ][(string) $status] ?? 'Chưa xác định';
+}
+
+function adminOrderStatusBadgeClass(string $status): string
+{
+    return match ($status) {
+        'pending' => 'badge-pending',
+        'cancelled' => 'badge-cancelled',
+        default => 'badge-confirmed',
+    };
+}
+
+function adminPaymentBadgeClass(string $status): string
+{
+    return match ($status) {
+        'paid' => 'badge-paid',
+        'unpaid' => 'badge-unpaid',
+        default => 'badge-cancelled',
+    };
+}
+
+function adminLayout(array $config = []): array
+{
+    static $layout = [
+        'adminPageTitle' => 'VietPhone Admin',
+        'adminExtraCss' => [],
+        'adminUseBootstrap' => false,
+        'adminFormPage' => false,
+        'adminActiveNav' => '',
+    ];
+
+    if ($config !== []) {
+        $layout = array_merge($layout, $config);
+    }
+
+    return $layout;
+}
+
+function adminComponent(string $component, array $config = []): void
+{
+    if ($config !== []) {
+        adminLayout($config);
+    }
+
+    extract(adminLayout(), EXTR_SKIP);
+    require PATH_ROOT . 'views/admin/components/' . $component . '.php';
+}
+
+function adminView(string $view, array $data = []): void
+{
+    if ($data !== []) {
+        extract($data, EXTR_SKIP);
+    }
+
+    require PATH_ROOT . 'views/admin/' . ltrim(str_replace('\\', '/', $view), '/');
+}
+
+function getProductImageLibrary(): array
+{
+    return scanUploadImageLibrary('uploads/imageSanPham');
+}
+
+function getBannerImageLibrary(): array
+{
+    $items = [];
+    foreach (['uploads/imageBanner', 'uploads/banners', 'uploads/imageSanPham'] as $directory) {
+        foreach (scanUploadImageLibrary($directory) as $item) {
+            $items[$item['url']] = $item;
+        }
+    }
+
+    $library = array_values($items);
+    usort($library, static fn($a, $b) => strcmp($a['name'], $b['name']));
+
+    return $library;
+}
+
+function scanUploadImageLibrary(string $relativeDir): array
+{
+    $dir = PATH_ROOT . trim(str_replace('\\', '/', $relativeDir), '/') . '/';
+    if (!is_dir($dir)) {
+        return [];
+    }
+
+    $baseUrl = BASE_URL . trim(str_replace('\\', '/', $relativeDir), '/') . '/';
+    $items = [];
+
+    foreach (scandir($dir) ?: [] as $file) {
+        if ($file === '.' || $file === '..') {
+            continue;
+        }
+
+        $path = $dir . $file;
+        if (!is_file($path)) {
+            continue;
+        }
+
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], true)) {
+            continue;
+        }
+
+        $items[] = [
+            'name' => $file,
+            'url' => $baseUrl . rawurlencode($file),
+            'folder' => basename(dirname($path)),
+        ];
+    }
+
+    usort($items, static fn($a, $b) => strcmp($a['name'], $b['name']));
+
+    return $items;
+}
+
+function isAllowedProductImageUrl(string $url): bool
+{
+    $url = trim($url);
+    if ($url === '') {
+        return false;
+    }
+
+    $allowedPrefixes = [
+        BASE_URL . 'uploads/imageSanPham/',
+        BASE_URL . 'uploads/products/',
+    ];
+
+    foreach ($allowedPrefixes as $prefix) {
+        if (str_starts_with($url, $prefix)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function isAllowedBannerImageUrl(string $url): bool
+{
+    $url = trim($url);
+    if ($url === '') {
+        return false;
+    }
+
+    $localPrefixes = [
+        BASE_URL . 'uploads/imageBanner/',
+        BASE_URL . 'uploads/banners/',
+        BASE_URL . 'uploads/imageSanPham/',
+        BASE_URL . 'uploads/products/',
+    ];
+
+    foreach ($localPrefixes as $prefix) {
+        if (str_starts_with($url, $prefix)) {
+            return true;
+        }
+    }
+
+    return filter_var($url, FILTER_VALIDATE_URL) !== false;
+}
+
+function uploadBannerImageFile($file, $existingPath = null)
+{
+    if (empty($file['name'])) {
+        return $existingPath;
+    }
+
+    if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+        return $existingPath;
+    }
+
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, $allowedExtensions, true)) {
+        return $existingPath;
+    }
+
+    $uploadDir = PATH_ROOT . 'uploads/banners/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0777, true);
+    }
+
+    $fileName = uniqid('banner_', true) . '.' . $extension;
+    $targetPath = $uploadDir . $fileName;
+
+    if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+        return $existingPath;
+    }
+
+    return BASE_URL . 'uploads/banners/' . $fileName;
+}
+
+function resolveBannerImage(?string $selectedUrl, ?array $uploadFile, ?string $existing = null): string
+{
+    $uploaded = uploadBannerImageFile($uploadFile ?? [], null);
+    if (is_string($uploaded) && $uploaded !== '') {
+        return $uploaded;
+    }
+
+    $selectedUrl = trim((string) $selectedUrl);
+    if ($selectedUrl !== '' && isAllowedBannerImageUrl($selectedUrl)) {
+        return $selectedUrl;
+    }
+
+    return (string) ($existing ?? '');
+}
+
+function resolveProductThumbnail(?string $selectedUrl, ?array $uploadFile, ?string $existing = null): string
+{
+    $selectedUrl = trim((string) $selectedUrl);
+    if ($selectedUrl !== '' && isAllowedProductImageUrl($selectedUrl)) {
+        return $selectedUrl;
+    }
+
+    $uploaded = uploadImageFile($uploadFile ?? [], $existing);
+    if ($uploaded !== null && $uploaded !== '') {
+        return $uploaded;
+    }
+
+    return (string) ($existing ?? '');
 }
 
 function discountPercent($price, $salePrice)

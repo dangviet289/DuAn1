@@ -1,6 +1,6 @@
 <?php
-$formMode = 'create';
-$pageTitle = 'Admin - Thêm sản phẩm mới';
-$formAction = BASE_URL_ADMIN . '?act=product-store';
+$formMode = $formMode ?? 'create';
+$pageTitle = $pageTitle ?? 'Thêm sản phẩm mới';
+$formAction = $formAction ?? BASE_URL_ADMIN . '?act=product-store';
 $product = $product ?? [];
-require './views/admin/products/form.php';
+adminView('products/form.php');

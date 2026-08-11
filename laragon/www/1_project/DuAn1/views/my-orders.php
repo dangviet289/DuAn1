@@ -4,26 +4,20 @@ $statusFilters = [
     'shipping' => 'Đang giao', 'completed' => 'Đã giao', 'cancelled' => 'Đã hủy',
 ];
 $activeStatus = (string) ($_GET['status'] ?? '');
+$pageTitle = 'Đơn hàng của tôi - VietPhone';
+$pageCss = ['orders.css'];
+storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
+include PATH_ROOT . 'views/components/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đơn hàng của tôi - VietPhone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/orders.css?v=20260806">
-</head>
-<body>
-<?php include './views/components/header.php'; ?>
 
-<main class="orders-shell">
+<main class="orders-shell storefront-page">
     <nav class="page-breadcrumb"><a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><span>Đơn hàng của tôi</span></nav>
-    <div class="orders-heading"><div><span class="eyebrow">Tài khoản</span><h1>Đơn hàng của tôi</h1><p>Theo dõi trạng thái và xem lại các sản phẩm đã mua.</p></div><a href="<?= BASE_URL ?>?act=products">Tiếp tục mua sắm</a></div>
+    <div class="orders-heading">
+        <div><span class="eyebrow">Tài khoản</span><h1>Đơn hàng của tôi</h1><p>Theo dõi trạng thái và xem lại các sản phẩm đã mua.</p></div>
+        <a href="<?= BASE_URL ?>?act=products">Tiếp tục mua sắm</a>
+    </div>
 
-    <?php if ($orderFlash) : ?><div class="orders-notice <?= e($orderFlash['type']) ?>" role="status"><?= e($orderFlash['message']) ?></div><?php endif; ?>
+    <?php if ($orderFlash) : storefrontComponent('storefront-alert', ['alertType' => $orderFlash['type'], 'alertMessage' => $orderFlash['message']]); endif; ?>
 
     <nav class="order-filters" aria-label="Lọc đơn hàng">
         <?php foreach ($statusFilters as $filterValue => $filterLabel) : ?>
@@ -32,8 +26,11 @@ $activeStatus = (string) ($_GET['status'] ?? '');
     </nav>
 
     <?php if (!$orders) : ?>
-        <section class="orders-empty">
-            <div>📦</div><h2>Không có đơn hàng phù hợp</h2><p>Các đơn hàng bạn đặt sẽ được hiển thị và cập nhật tại đây.</p><a href="<?= BASE_URL ?>?act=products">Mua sắm ngay</a>
+        <section class="storefront-empty">
+            <div class="storefront-empty__icon" aria-hidden="true">📦</div>
+            <h2>Chưa có đơn hàng phù hợp</h2>
+            <p>Các đơn hàng bạn đặt sẽ được hiển thị và cập nhật trạng thái tại đây.</p>
+            <a class="btn-brand" href="<?= BASE_URL ?>?act=products">Mua sắm ngay</a>
         </section>
     <?php else : ?>
         <div class="order-list">
@@ -76,6 +73,6 @@ $activeStatus = (string) ($_GET['status'] ?? '');
     <?php endif; ?>
 </main>
 
-<?php include './views/components/footer.php'; ?>
+<?php include PATH_ROOT . 'views/components/footer.php'; ?>
 </body>
 </html>

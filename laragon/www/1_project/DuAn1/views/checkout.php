@@ -1,23 +1,18 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thanh toán - VietPhone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/checkout.css?v=20260806">
-</head>
-<body>
-<?php include './views/components/header.php'; ?>
+<?php
+$pageTitle = 'Thanh toán - VietPhone';
+$pageCss = ['checkout.css'];
+$checkoutStep = 2;
+storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
+include PATH_ROOT . 'views/components/header.php';
+?>
 
-<main class="checkout-shell">
+<main class="checkout-shell storefront-page">
     <nav class="page-breadcrumb"><a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><a href="<?= BASE_URL ?>?act=cart">Giỏ hàng</a><span>/</span><span>Thanh toán</span></nav>
+    <?php storefrontComponent('checkout-steps', compact('checkoutStep')); ?>
     <div class="checkout-heading"><div><span class="eyebrow">Bước cuối</span><h1>Thông tin giao hàng</h1></div><a href="<?= BASE_URL ?>?act=cart">← Quay lại giỏ hàng</a></div>
 
-    <?php if ($checkoutError) : ?><div class="checkout-notice error" role="alert"><?= e($checkoutError) ?></div><?php endif; ?>
-    <?php if ($checkoutSuccess) : ?><div class="checkout-notice success" role="status"><?= e($checkoutSuccess) ?></div><?php endif; ?>
+    <?php if ($checkoutError) : storefrontComponent('storefront-alert', ['alertType' => 'error', 'alertMessage' => $checkoutError]); endif; ?>
+    <?php if ($checkoutSuccess) : storefrontComponent('storefront-alert', ['alertType' => 'success', 'alertMessage' => $checkoutSuccess]); endif; ?>
 
     <form method="post" action="<?= BASE_URL ?>?act=checkout-place-order" id="checkoutForm" class="checkout-layout">
         <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -92,7 +87,7 @@
     </form>
 </main>
 
-<?php include './views/components/footer.php'; ?>
+<?php include PATH_ROOT . 'views/components/footer.php'; ?>
 <script>
 const summary = document.querySelector('.checkout-summary');
 const formatter = new Intl.NumberFormat('vi-VN');

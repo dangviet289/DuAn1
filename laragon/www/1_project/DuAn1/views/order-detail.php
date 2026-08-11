@@ -2,21 +2,12 @@
 $statusSteps = ['pending', 'confirmed', 'shipping', 'completed'];
 $currentStep = array_search($order['status'] ?? 'pending', $statusSteps, true);
 $currentStep = $currentStep === false ? -1 : $currentStep;
+$pageTitle = 'Đơn hàng #' . (int) $order['id'] . ' - VietPhone';
+$pageCss = ['orders.css'];
+storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
+include PATH_ROOT . 'views/components/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đơn hàng #<?= (int) $order['id'] ?> - VietPhone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/orders.css?v=20260806">
-</head>
-<body>
-<?php include './views/components/header.php'; ?>
-<main class="orders-shell order-detail-shell">
+<main class="orders-shell order-detail-shell storefront-page">
     <nav class="page-breadcrumb"><a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><a href="<?= BASE_URL ?>?act=my-orders">Đơn hàng</a><span>/</span><span>#<?= (int) $order['id'] ?></span></nav>
     <div class="orders-heading"><div><span class="eyebrow">Chi tiết đơn hàng</span><h1>Đơn hàng #<?= (int) $order['id'] ?></h1><p>Đặt lúc <?= e(formatDateTimeVi($order['created_at'] ?? '')) ?></p></div><span class="status status--<?= e($order['status'] ?? 'pending') ?>"><?= e(orderStatusLabel($order['status'] ?? 'pending')) ?></span></div>
 
@@ -24,7 +15,7 @@ $currentStep = $currentStep === false ? -1 : $currentStep;
         <section class="tracking-card">
             <?php foreach ($statusSteps as $index => $step) : ?><div class="tracking-step <?= $index <= $currentStep ? 'is-done' : '' ?>"><span><?= $index < $currentStep ? '✓' : $index + 1 ?></span><strong><?= e(orderStatusLabel($step)) ?></strong></div><?php endforeach; ?>
         </section>
-    <?php else : ?><div class="orders-notice error">Đơn hàng này đã được hủy.</div><?php endif; ?>
+    <?php else : storefrontComponent('storefront-alert', ['alertType' => 'error', 'alertMessage' => 'Đơn hàng này đã được hủy.']); endif; ?>
 
     <div class="detail-layout">
         <section class="detail-card">
@@ -48,6 +39,6 @@ $currentStep = $currentStep === false ? -1 : $currentStep;
         </aside>
     </div>
 </main>
-<?php include './views/components/footer.php'; ?>
+<?php include PATH_ROOT . 'views/components/footer.php'; ?>
 </body>
 </html>

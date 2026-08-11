@@ -1,100 +1,92 @@
-<!DOCTYPE html>
-<html lang="vi">
+<?php
+$bannerId = (int) ($banner['id'] ?? 0);
+$bannerImage = (string) ($banner['image'] ?? '');
+$bannerTitle = (string) ($banner['title'] ?? '');
+$bannerActive = (int) ($banner['is_active'] ?? 0) === 1;
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin · Chỉnh sửa banner</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/admin-banners-edit.css?v=20260806">
-</head>
+$adminPageTitle = 'Chỉnh sửa banner — VietPhone Admin';
+$adminActiveNav = 'banners';
+$adminUseBootstrap = true;
+$adminFormPage = true;
+adminComponent('head', compact('adminPageTitle', 'adminActiveNav', 'adminUseBootstrap', 'adminFormPage'));
+adminComponent('sidebar');
+?>
+<main>
+    <div class="page-header">
+        <div>
+            <div class="edit-badge">Chỉnh sửa · #<?= $bannerId ?></div>
+            <div class="eyebrow">Quản trị banner</div>
+            <h1>Chỉnh sửa banner</h1>
+            <div class="subtitle">Cập nhật nội dung hoặc trạng thái banner hiển thị trên trang chủ.</div>
+        </div>
+        <a href="<?= BASE_URL_ADMIN ?>banners.php?act=list" class="btn-back">← Danh sách banner</a>
+    </div>
 
-<body>
-    <div class="shell">
-        <aside class="sidebar">
-            <div class="brand">
-                <span class="brand-word">VietPhone</span>
-            </div>
-            <nav>
-                <a href="<?= BASE_URL_ADMIN ?>?act=product-list">🧺 Sản phẩm</a>
-                <a href="<?= BASE_URL_ADMIN ?>banners.php?act=list" class="active">🖼️ Banner</a>
-                <a href="<?= BASE_URL_ADMIN ?>?act=order-list">📦 Đơn hàng</a>
-                <a href="<?= BASE_URL_ADMIN ?>?act=user-list">👤 Khách hàng</a>
-                <a href="<?= BASE_URL_ADMIN ?>?act=coupon-list">🏷️ Khuyến mãi</a>
-            </nav>
-            <div class="back-home">
-                <a href="<?= BASE_URL ?>">← Về trang chủ</a>
-            </div>
-        </aside>
+    <form method="POST" action="<?= BASE_URL_ADMIN ?>banners.php?act=update" id="bannerForm" enctype="multipart/form-data">
+        <input type="hidden" name="id" value="<?= $bannerId ?>">
 
-        <main class="main">
-            <div class="topbar">
-                <div>
-                    <div class="eyebrow">Chỉnh sửa banner</div>
-                    <h1>Banner hiện tại</h1>
-                    <p>Cập nhật nội dung hoặc trạng thái banner hiển thị trên trang chủ.</p>
-                </div>
-                <a href="<?= BASE_URL_ADMIN ?>banners.php?act=list" class="btn btn-outline-secondary">← Quay lại danh sách</a>
-            </div>
+        <div class="admin-edit-grid">
+            <div>
+                <?php
+                $currentImage = $bannerImage;
+                require PATH_ROOT . 'views/admin/banners/_image-section.php';
+                ?>
 
-            <div class="form-card">
-                <h2>Thông tin banner</h2>
-                <form method="POST" action="<?= BASE_URL_ADMIN ?>banners.php?act=update">
-                    <input type="hidden" name="id" value="<?= (int) $banner['id'] ?>">
-
-                    <div class="row g-4">
-                        <div class="col-lg-8">
-                            <label class="form-label">URL ảnh banner <span class="text-danger">*</span></label>
-                            <input type="text" name="image" id="imageUrl" class="form-control" required value="<?= e($banner['image']) ?>">
+                <section class="form-section">
+                    <div class="form-section__head">
+                        <div>
+                            <h2>Nội dung &amp; hiển thị</h2>
+                            <p>Tiêu đề, link đích và thứ tự sắp xếp.</p>
                         </div>
-                        <div class="col-lg-4">
-                            <label class="form-label">Thứ tự hiển thị</label>
-                            <input type="number" min="0" name="sort_order" class="form-control" value="<?= (int) $banner['sort_order'] ?>">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="title">Tiêu đề</label>
+                            <input type="text" name="title" id="title" class="form-control" value="<?= e($bannerTitle) ?>" placeholder="Khuyến mãi mùa hè...">
                         </div>
-                        <div class="col-lg-6">
-                            <label class="form-label">Tiêu đề</label>
-                            <input type="text" name="title" class="form-control" value="<?= e($banner['title'] ?? '') ?>">
+                        <div class="col-md-4">
+                            <label class="form-label" for="sort_order">Thứ tự hiển thị</label>
+                            <input type="number" min="0" name="sort_order" id="sort_order" class="form-control" value="<?= (int) ($banner['sort_order'] ?? 0) ?>">
                         </div>
-                        <div class="col-lg-6">
-                            <label class="form-label">Link</label>
-                            <input type="text" name="link" class="form-control" value="<?= e($banner['link'] ?? '') ?>">
+                        <div class="col-12">
+                            <label class="form-label" for="link">Link khi click</label>
+                            <input type="text" name="link" id="link" class="form-control" value="<?= e($banner['link'] ?? '') ?>" placeholder="?act=product-detail&amp;slug=...">
                         </div>
                         <div class="col-12">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active" value="1" <?= (int) $banner['is_active'] === 1 ? 'checked' : '' ?> >
-                                <label class="form-check-label" for="is_active">Hiển thị banner</label>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div>
-                                <div class="text-muted">Xem trước ảnh banner</div>
-                                <img id="previewImage" class="img-preview" src="<?= e($banner['image']) ?>" alt="Preview banner">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active" value="1" <?= $bannerActive ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="is_active">Hiển thị banner trên trang chủ</label>
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    <div class="panel-footer">
-                        <button type="submit" class="btn btn-warning">Cập nhật banner</button>
-                        <a href="<?= BASE_URL_ADMIN ?>banners.php?act=list" class="btn btn-outline-secondary">Hủy</a>
+                <div class="form-actions-sticky">
+                    <span class="hint">Ảnh nên tỷ lệ ngang rộng, tối thiểu 1200px.</span>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
+                        <a href="<?= BASE_URL_ADMIN ?>banners.php?act=list" class="btn btn-secondary">Hủy</a>
                     </div>
-                </form>
+                </div>
             </div>
-        </main>
-    </div>
 
-    <script>
-        const imageUrl = document.getElementById('imageUrl');
-        const previewImage = document.getElementById('previewImage');
+            <aside class="form-sticky-aside">
+                <div class="preview-card">
+                    <h3>Xem trước</h3>
+                    <div class="banner-preview-box">
+                        <img id="previewImage" src="<?= e($bannerImage) ?>" alt="Preview banner">
+                    </div>
+                    <div class="preview-meta mt-3">
+                        <div><span>Tiêu đề</span><strong id="previewTitle"><?= e($bannerTitle !== '' ? $bannerTitle : '—') ?></strong></div>
+                        <div><span>Trạng thái</span><strong id="previewStatus"><?= $bannerActive ? 'Đang hiển thị' : 'Ẩn' ?></strong></div>
+                        <div><span>Thứ tự</span><strong><?= (int) ($banner['sort_order'] ?? 0) ?></strong></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </form>
+</main>
 
-        imageUrl.addEventListener('input', function () {
-            const url = this.value.trim();
-            previewImage.src = url || '<?= e($banner['image']) ?>';
-            previewImage.style.display = url ? 'block' : 'none';
-        });
-    </script>
+<?php $fallbackImage = $bannerImage; require PATH_ROOT . 'views/admin/banners/_image-script.php'; ?>
 </body>
-
 </html>
