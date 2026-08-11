@@ -278,6 +278,132 @@
   background: #fff;
 }
 
+.variant-row__body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.variant-image-picker {
+  flex: 0 0 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.variant-image-picker__trigger {
+  width: 72px;
+  height: 72px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+}
+
+.variant-image-picker__trigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.variant-image-picker__trigger span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.variant-image-picker:not(.is-empty) .variant-image-picker__trigger {
+  border-style: solid;
+  background: #fff;
+}
+
+.variant-image-picker__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+
+.variant-image-picker__actions .btn-link {
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.variant-image-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.variant-image-modal[hidden] {
+  display: none;
+}
+
+.variant-image-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.variant-image-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  max-height: min(80vh, 720px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+.variant-image-modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.variant-image-modal__head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.variant-image-modal__close {
+  border: 0;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.variant-image-modal__hint {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.variant-image-modal__library {
+  max-height: 240px;
+}
+
+body.variant-image-modal-open {
+  overflow: hidden;
+}
+
 .form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

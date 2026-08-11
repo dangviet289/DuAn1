@@ -24,7 +24,7 @@ class AdminProductController
         $specificationValues = [];
         $variants = [[
             'id' => '', 'sku' => '', 'color' => '', 'storage' => '',
-            'price' => '', 'stock' => 0,
+            'price' => '', 'stock' => 0, 'image_url' => '',
         ]];
         $productImages = getProductImageLibrary();
         $product = [];
@@ -123,6 +123,7 @@ class AdminProductController
             $variants = [[
                 'id' => '', 'sku' => '', 'color' => '', 'storage' => '',
                 'price' => $product['price'] ?? '', 'stock' => $product['stock'] ?? 0,
+                'image_url' => '',
             ]];
         }
 
@@ -160,7 +161,7 @@ class AdminProductController
                 $_FILES['thumbnail'] ?? null,
                 $existingProduct['thumbnail'] ?? null
             );
-            $variants = $this->variantsFromRequest($name);
+            $variants = $this->variantsFromRequest($name, $productId);
 
             if ($name === '' || $categoryId <= 0 || $thumbnail === '' || $description === '') {
                 throw new InvalidArgumentException('Vui lòng nhập đủ tên, loại, ảnh và mô tả sản phẩm.');
@@ -205,11 +206,18 @@ class AdminProductController
         exit;
     }
 
-    private function variantsFromRequest(string $productName): array
+    private function variantsFromRequest(string $productName, ?int $productId = null): array
     {
         $posted = $_POST['variants'] ?? [];
         if (!is_array($posted)) {
             throw new InvalidArgumentException('Dữ liệu phiên bản không hợp lệ.');
+        }
+
+        $existingImages = [];
+        if ($productId !== null && $productId > 0) {
+            foreach (Product::getVariants($productId) as $existingVariant) {
+                $existingImages[(int) $existingVariant['id']] = (string) ($existingVariant['image_url'] ?? '');
+            }
         }
 
         $variants = [];
@@ -225,6 +233,18 @@ class AdminProductController
             $priceRaw = trim((string) ($row['price'] ?? ''));
             $stockRaw = trim((string) ($row['stock'] ?? '0'));
             $sku = strtoupper(trim((string) ($row['sku'] ?? '')));
+            $variantId = (int) ($row['id'] ?? 0);
+            $selectedImageUrl = trim((string) ($row['image_url'] ?? ''));
+            $uploadFile = $this->variantUploadFile($index);
+            $existingImage = $existingImages[$variantId] ?? '';
+
+            if ($uploadFile !== null) {
+                $imageUrl = (string) resolveProductThumbnail('', $uploadFile, $existingImage !== '' ? $existingImage : null);
+            } elseif ($selectedImageUrl !== '') {
+                $imageUrl = (string) resolveProductThumbnail($selectedImageUrl, null, null);
+            } else {
+                $imageUrl = '';
+            }
 
             if ($color === '' && $storage === '' && $priceRaw === '') {
                 continue;
@@ -257,12 +277,13 @@ class AdminProductController
             $skus[$sku] = true;
 
             $variants[] = [
-                'id' => (int) ($row['id'] ?? 0),
+                'id' => $variantId,
                 'sku' => $sku,
                 'color' => $color,
                 'storage' => $storage,
                 'price' => (float) $priceRaw,
                 'stock' => (int) $stockRaw,
+                'image_url' => $imageUrl,
             ];
         }
 
@@ -271,6 +292,26 @@ class AdminProductController
         }
 
         return $variants;
+    }
+
+    private function variantUploadFile(int $index): ?array
+    {
+        $files = $_FILES['variants'] ?? null;
+        if (!$files || !isset($files['name'][$index]['image'])) {
+            return null;
+        }
+
+        if ((int) ($files['error'][$index]['image'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+
+        return [
+            'name' => $files['name'][$index]['image'],
+            'type' => $files['type'][$index]['image'],
+            'tmp_name' => $files['tmp_name'][$index]['image'],
+            'error' => $files['error'][$index]['image'],
+            'size' => $files['size'][$index]['image'],
+        ];
     }
 
     private function makeSku(string $name, string $color, string $storage, int $index): string

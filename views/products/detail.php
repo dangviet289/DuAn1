@@ -1,4 +1,6 @@
 <?php
+$variants = array_values($variants ?? []);
+
 $galleryImages = [];
 if (!empty($product['thumbnail'])) {
     $galleryImages[] = $product['thumbnail'];
@@ -8,8 +10,13 @@ foreach (($images ?? []) as $image) {
         $galleryImages[] = $image['image_url'];
     }
 }
+foreach ($variants as $variant) {
+    $variantImage = trim((string) ($variant['image_url'] ?? ''));
+    if ($variantImage !== '' && !in_array($variantImage, $galleryImages, true)) {
+        $galleryImages[] = $variantImage;
+    }
+}
 
-$variants = array_values($variants ?? []);
 $initialVariant = null;
 foreach ($variants as $variant) {
     if ((int) ($variant['stock'] ?? 0) > 0) {
@@ -20,6 +27,10 @@ foreach ($variants as $variant) {
 $initialVariant = $initialVariant ?? ($variants[0] ?? null);
 $displayPrice = $initialVariant ? (float) $initialVariant['price'] : (float) ($product['sale_price'] ?: $product['price']);
 $displayStock = $initialVariant ? (int) $initialVariant['stock'] : (int) ($product['stock'] ?? 0);
+$initialGalleryImage = trim((string) ($initialVariant['image_url'] ?? ''));
+if ($initialGalleryImage === '') {
+    $initialGalleryImage = $galleryImages[0] ?? '';
+}
 
 $colors = [];
 $storages = [];
@@ -65,11 +76,11 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
 
     <section class="product-main">
         <div class="panel gallery">
-            <div class="gallery-main"><img id="mainProductImage" src="<?= e($galleryImages[0] ?? '') ?>" alt="<?= e($product['name']) ?>"></div>
+            <div class="gallery-main"><img id="mainProductImage" src="<?= e($initialGalleryImage) ?>" alt="<?= e($product['name']) ?>"></div>
             <?php if (count($galleryImages) > 1) : ?>
                 <div class="gallery-thumbs">
                     <?php foreach ($galleryImages as $index => $url) : ?>
-                        <button class="gallery-thumb <?= $index === 0 ? 'is-active' : '' ?>" type="button" data-image="<?= e($url) ?>"><img src="<?= e($url) ?>" alt=""></button>
+                        <button class="gallery-thumb <?= $url === $initialGalleryImage ? 'is-active' : '' ?>" type="button" data-image="<?= e($url) ?>"><img src="<?= e($url) ?>" alt=""></button>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
@@ -207,6 +218,12 @@ function updateSelection() {
     document.getElementById('variantId').value = variant.id;
     document.getElementById('displayPrice').textContent = formatter.format(Number(variant.price)) + 'đ';
     document.getElementById('variantSku').textContent = 'SKU: ' + (variant.sku || 'Đang cập nhật');
+    if (variant.image_url) {
+        document.getElementById('mainProductImage').src = variant.image_url;
+        document.querySelectorAll('.gallery-thumb').forEach(function (item) {
+            item.classList.toggle('is-active', item.dataset.image === variant.image_url);
+        });
+    }
     document.getElementById('quantity').max = Math.max(1, stock);
     if (Number(document.getElementById('quantity').value) > stock && stock > 0) document.getElementById('quantity').value = stock;
 

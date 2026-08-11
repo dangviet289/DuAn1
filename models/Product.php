@@ -198,7 +198,7 @@ class Product
     {
         $conn = connectDB();
         $stmt = $conn->prepare(
-            "SELECT id, product_id, sku, color, storage, price, stock
+            "SELECT id, product_id, sku, color, storage, price, stock, image_url
              FROM product_variants
              WHERE product_id = ?
              ORDER BY price ASC, id ASC"
@@ -210,7 +210,7 @@ class Product
     public static function getVariantById($variantId, $productId = null)
     {
         $conn = connectDB();
-        $sql = "SELECT id, product_id, sku, color, storage, price, stock
+        $sql = "SELECT id, product_id, sku, color, storage, price, stock, image_url
                 FROM product_variants
                 WHERE id = :variant_id";
         $params = [':variant_id' => (int) $variantId];
@@ -295,12 +295,12 @@ class Product
 
             $keptIds = [];
             $insertStmt = $conn->prepare(
-                'INSERT INTO product_variants (product_id, sku, color, storage, price, stock)
-                 VALUES (:product_id, :sku, :color, :storage, :price, :stock)'
+                'INSERT INTO product_variants (product_id, sku, color, storage, price, stock, image_url)
+                 VALUES (:product_id, :sku, :color, :storage, :price, :stock, :image_url)'
             );
             $updateStmt = $conn->prepare(
                 'UPDATE product_variants SET
-                    sku = :sku, color = :color, storage = :storage, price = :price, stock = :stock
+                    sku = :sku, color = :color, storage = :storage, price = :price, stock = :stock, image_url = :image_url
                  WHERE id = :id AND product_id = :product_id'
             );
 
@@ -313,6 +313,7 @@ class Product
                     ':storage' => $variant['storage'],
                     ':price' => (float) $variant['price'],
                     ':stock' => (int) $variant['stock'],
+                    ':image_url' => ($variant['image_url'] ?? '') !== '' ? $variant['image_url'] : null,
                 ];
 
                 if ($variantId > 0 && in_array($variantId, $existingIds, true)) {

@@ -114,45 +114,14 @@ adminComponent('sidebar');
                     <div class="form-section__head">
                         <div>
                             <h2>Phiên bản màu + dung lượng</h2>
-                            <p>Mỗi dòng là một tổ hợp độc lập với giá và tồn kho riêng.</p>
+                            <p>Mỗi dòng là một tổ hợp độc lập với giá, tồn kho và ảnh riêng.</p>
                         </div>
                         <button class="btn btn-primary btn-sm" type="button" id="addVariant">+ Thêm phiên bản</button>
                     </div>
 
                     <div id="variantRows" class="d-grid gap-3">
                         <?php foreach (($variants ?? []) as $index => $variant) : ?>
-                            <div class="variant-row section-box" data-variant-row>
-                                <input type="hidden" data-field="id" name="variants[<?= $index ?>][id]" value="<?= (int) ($variant['id'] ?? 0) ?>">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="variant-number" data-variant-number><?= $index + 1 ?></span>
-                                        <strong>Phiên bản</strong>
-                                    </div>
-                                    <button class="btn btn-sm btn-outline-danger" type="button" data-remove-variant>Xóa</button>
-                                </div>
-                                <div class="row g-3">
-                                    <div class="col-md-3">
-                                        <label class="form-label">Màu <span class="text-danger">*</span></label>
-                                        <input class="form-control" data-field="color" name="variants[<?= $index ?>][color]" required value="<?= e($variant['color'] ?? '') ?>" placeholder="Titan đen">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label class="form-label">Dung lượng <span class="text-danger">*</span></label>
-                                        <input class="form-control" data-field="storage" name="variants[<?= $index ?>][storage]" required value="<?= e($variant['storage'] ?? '') ?>" placeholder="256GB">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label">Giá bán <span class="text-danger">*</span></label>
-                                        <input class="form-control" type="number" min="0" step="1" data-field="price" name="variants[<?= $index ?>][price]" required value="<?= e($variant['price'] ?? '') ?>">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
-                                        <input class="form-control" type="number" min="0" step="1" data-field="stock" name="variants[<?= $index ?>][stock]" required value="<?= e($variant['stock'] ?? 0) ?>">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label class="form-label">SKU</label>
-                                        <input class="form-control" data-field="sku" name="variants[<?= $index ?>][sku]" value="<?= e($variant['sku'] ?? '') ?>" placeholder="Tự tạo">
-                                    </div>
-                                </div>
-                            </div>
+                            <?php require __DIR__ . '/_variant-row.php'; ?>
                         <?php endforeach; ?>
                     </div>
                 </section>
@@ -222,116 +191,35 @@ adminComponent('sidebar');
 <template id="variantTemplate">
     <div class="variant-row section-box" data-variant-row>
         <input type="hidden" data-field="id" value="0">
+        <input type="hidden" data-field="image_url" value="">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="d-flex align-items-center gap-2"><span class="variant-number" data-variant-number></span><strong>Phiên bản</strong></div>
             <button class="btn btn-sm btn-outline-danger" type="button" data-remove-variant>Xóa</button>
         </div>
-        <div class="row g-3">
-            <div class="col-md-3"><label class="form-label">Màu <span class="text-danger">*</span></label><input class="form-control" data-field="color" required placeholder="Titan đen"></div>
-            <div class="col-md-2"><label class="form-label">Dung lượng <span class="text-danger">*</span></label><input class="form-control" data-field="storage" required placeholder="256GB"></div>
-            <div class="col-md-3"><label class="form-label">Giá bán <span class="text-danger">*</span></label><input class="form-control" type="number" min="0" step="1" data-field="price" required></div>
-            <div class="col-md-2"><label class="form-label">Tồn kho <span class="text-danger">*</span></label><input class="form-control" type="number" min="0" step="1" data-field="stock" required value="0"></div>
-            <div class="col-md-2"><label class="form-label">SKU</label><input class="form-control" data-field="sku" placeholder="Tự tạo"></div>
+        <div class="variant-row__body">
+            <div class="variant-image-picker is-empty" data-variant-image-picker>
+                <button type="button" class="variant-image-picker__trigger" data-open-variant-image title="Chọn ảnh phiên bản">
+                    <img data-variant-image-preview src="" alt="" hidden>
+                    <span data-variant-image-placeholder>+ Ảnh</span>
+                </button>
+                <input type="file" data-variant-image-file accept="image/*" hidden>
+                <div class="variant-image-picker__actions">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-open-variant-image>Chọn ảnh</button>
+                    <button type="button" class="btn btn-sm btn-link text-danger px-0" data-clear-variant-image hidden>Xóa</button>
+                </div>
+            </div>
+            <div class="row g-3 flex-grow-1">
+                <div class="col-md-3"><label class="form-label">Màu <span class="text-danger">*</span></label><input class="form-control" data-field="color" required placeholder="Titan đen"></div>
+                <div class="col-md-2"><label class="form-label">Dung lượng <span class="text-danger">*</span></label><input class="form-control" data-field="storage" required placeholder="256GB"></div>
+                <div class="col-md-3"><label class="form-label">Giá bán <span class="text-danger">*</span></label><input class="form-control" type="number" min="0" step="1" data-field="price" required></div>
+                <div class="col-md-2"><label class="form-label">Tồn kho <span class="text-danger">*</span></label><input class="form-control" type="number" min="0" step="1" data-field="stock" required value="0"></div>
+                <div class="col-md-2"><label class="form-label">SKU</label><input class="form-control" data-field="sku" placeholder="Tự tạo"></div>
+            </div>
         </div>
     </div>
 </template>
 
-<script>
-(function () {
-    const thumbnailUrlInput = document.getElementById('thumbnailUrl');
-    const previewImage = document.getElementById('previewImage');
-    const previewImageWrap = document.getElementById('previewImageWrap');
-    const previewPlaceholder = document.getElementById('previewPlaceholder');
-    const previewName = document.getElementById('previewName');
-    const previewVariants = document.getElementById('previewVariants');
-    const previewStock = document.getElementById('previewStock');
-    const nameInput = document.getElementById('name');
-    const rows = document.getElementById('variantRows');
-    const template = document.getElementById('variantTemplate');
-
-    function setPreviewImage(url) {
-        if (!url) return;
-        thumbnailUrlInput.value = url;
-        previewImage.src = url;
-        previewImage.hidden = false;
-        previewImageWrap.classList.remove('is-empty');
-        if (previewPlaceholder) previewPlaceholder.hidden = true;
-        document.querySelectorAll('.image-library-item').forEach(function (btn) {
-            btn.classList.toggle('is-selected', btn.dataset.imageUrl === url);
-        });
-    }
-
-    document.querySelectorAll('.image-picker-tab').forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            document.querySelectorAll('.image-picker-tab').forEach(function (item) { item.classList.remove('active'); });
-            document.querySelectorAll('.image-picker-panel').forEach(function (panel) { panel.classList.remove('active'); });
-            tab.classList.add('active');
-            document.querySelector('[data-panel="' + tab.dataset.tab + '"]').classList.add('active');
-        });
-    });
-
-    document.querySelectorAll('.image-library-item').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            setPreviewImage(btn.dataset.imageUrl || '');
-        });
-    });
-
-    document.getElementById('thumbnail')?.addEventListener('change', function () {
-        if (this.files && this.files[0]) {
-            thumbnailUrlInput.value = '';
-            document.querySelectorAll('.image-library-item').forEach(function (btn) { btn.classList.remove('is-selected'); });
-            previewImage.src = URL.createObjectURL(this.files[0]);
-            previewImage.hidden = false;
-            previewImageWrap.classList.remove('is-empty');
-            if (previewPlaceholder) previewPlaceholder.hidden = true;
-        }
-    });
-
-    function updatePreviewStats() {
-        const variantRows = rows.querySelectorAll('[data-variant-row]');
-        previewVariants.textContent = variantRows.length;
-        let stock = 0;
-        variantRows.forEach(function (row) {
-            stock += parseInt(row.querySelector('[data-field="stock"]')?.value || '0', 10) || 0;
-        });
-        previewStock.textContent = stock;
-    }
-
-    function renumber() {
-        const allRows = rows.querySelectorAll('[data-variant-row]');
-        allRows.forEach(function (row, index) {
-            row.querySelector('[data-variant-number]').textContent = index + 1;
-            row.querySelectorAll('[data-field]').forEach(function (input) {
-                input.name = 'variants[' + index + '][' + input.dataset.field + ']';
-            });
-            row.querySelector('[data-remove-variant]').disabled = allRows.length === 1;
-        });
-        updatePreviewStats();
-    }
-
-    nameInput?.addEventListener('input', function () {
-        previewName.textContent = this.value.trim() || '—';
-    });
-
-    rows.addEventListener('input', function (event) {
-        if (event.target.matches('[data-field="stock"]')) updatePreviewStats();
-    });
-
-    document.getElementById('addVariant').addEventListener('click', function () {
-        rows.appendChild(template.content.cloneNode(true));
-        renumber();
-    });
-
-    rows.addEventListener('click', function (event) {
-        const button = event.target.closest('[data-remove-variant]');
-        if (!button) return;
-        if (rows.querySelectorAll('[data-variant-row]').length <= 1) return;
-        button.closest('[data-variant-row]').remove();
-        renumber();
-    });
-
-    renumber();
-})();
-</script>
+<?php require __DIR__ . '/_variant-image-modal.php'; ?>
+<?php require __DIR__ . '/_variant-form-script.php'; ?>
 </body>
 </html>
