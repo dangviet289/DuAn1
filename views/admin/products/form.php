@@ -32,6 +32,7 @@ adminComponent('sidebar');
         <a href="<?= BASE_URL_ADMIN ?>?act=product-list" class="btn-back">← Danh sách sản phẩm</a>
     </div>
 
+    <?php $formAction = $formAction ?? BASE_URL . '?act=admin-product-save'; ?>
     <form method="post" action="<?= e($formAction) ?>" enctype="multipart/form-data" id="productForm">
         <?php if ($isEdit) : ?>
             <input type="hidden" name="product_id" value="<?= $productId ?>">
@@ -162,7 +163,7 @@ adminComponent('sidebar');
                     <h3>Xem trước</h3>
                     <div class="preview-image-wrap<?= $currentThumbnail === '' ? ' is-empty' : '' ?>" id="previewImageWrap">
                         <?php if ($currentThumbnail !== '') : ?>
-                            <img id="previewImage" src="<?= e($currentThumbnail) ?>" alt="">
+                            <img id="previewImage" src="<?= e(image_url($currentThumbnail)) ?>" alt="">
                         <?php else : ?>
                             <span id="previewPlaceholder">Chưa chọn ảnh</span>
                             <img id="previewImage" src="" alt="" hidden>

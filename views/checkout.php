@@ -6,6 +6,22 @@ storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
 include PATH_ROOT . 'views/components/header.php';
 ?>
 
+<?php
+// Defensive defaults for checkout view
+$checkoutError = $checkoutError ?? '';
+$checkoutSuccess = $checkoutSuccess ?? '';
+$addresses = $addresses ?? [];
+$defaultAddress = $defaultAddress ?? [];
+$standardShippingFee = isset($standardShippingFee) ? $standardShippingFee : 0;
+$expressShippingFee = isset($expressShippingFee) ? $expressShippingFee : 0;
+$subTotal = $subTotal ?? 0;
+$discount = $discount ?? 0;
+$appliedCoupon = $appliedCoupon ?? null;
+$cartItems = $cartItems ?? [];
+$shippingFee = $shippingFee ?? 0;
+$total = $total ?? ($subTotal - $discount + $shippingFee);
+?>
+
 <main class="checkout-shell storefront-page">
     <nav class="page-breadcrumb"><a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><a href="<?= BASE_URL ?>?act=cart">Giỏ hàng</a><span>/</span><span>Thanh toán</span></nav>
     <?php storefrontComponent('checkout-steps', compact('checkoutStep')); ?>
@@ -70,7 +86,11 @@ include PATH_ROOT . 'views/components/header.php';
             <div class="summary-products">
                 <?php foreach ($cartItems as $item) : ?>
                     <div class="summary-product">
+<<<<<<< HEAD
                         <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="">
+=======
+                        <img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt="">
+>>>>>>> 7cc691c (update staff)
                         <div><strong><?= e($item['name']) ?></strong><span><?= e(implode(' · ', array_filter([$item['color'], $item['storage']]))) ?> · x<?= (int) $item['quantity'] ?></span></div>
                         <b><?= formatVnd($item['price'] * $item['quantity']) ?></b>
                     </div>

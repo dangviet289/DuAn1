@@ -6,6 +6,19 @@ storefrontComponent('storefront-head', compact('pageTitle', 'pageCss'));
 include PATH_ROOT . 'views/components/header.php';
 ?>
 
+<?php
+// Defensive defaults for cart view
+$cartItems = $cartItems ?? [];
+$checkoutError = $checkoutError ?? '';
+$checkoutSuccess = $checkoutSuccess ?? '';
+$subTotal = $subTotal ?? 0;
+$shippingFee = $shippingFee ?? 0;
+$discount = $discount ?? 0;
+$appliedCoupon = $appliedCoupon ?? null;
+$total = $total ?? ($subTotal - $discount + $shippingFee);
+$hasStockIssue = $hasStockIssue ?? false;
+?>
+
 <main class="cart-shell storefront-page">
     <nav class="page-breadcrumb"><a href="<?= BASE_URL ?>">Trang chủ</a><span>/</span><span>Giỏ hàng</span></nav>
     <?php storefrontComponent('checkout-steps', compact('checkoutStep')); ?>
@@ -30,7 +43,11 @@ include PATH_ROOT . 'views/components/header.php';
                 <?php foreach ($cartItems as $item) : ?>
                     <article class="cart-item">
                         <a class="cart-item__image" href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($item['slug']) ?>">
+<<<<<<< HEAD
                             <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="<?= e($item['name']) ?>">
+=======
+                            <img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['name']) ?>">
+>>>>>>> 7cc691c (update staff)
                         </a>
                         <div class="cart-item__content">
                             <div class="cart-item__top">

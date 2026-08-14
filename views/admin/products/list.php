@@ -76,8 +76,8 @@ adminComponent('sidebar');
                                 <td class="cell-name product-name"><?= e($product['name'] ?? '') ?></td>
                                 <td><span class="type-badge"><?= e($product['type'] ?? '') ?></span></td>
                                 <td>
-                                    <?php if (!empty($product['thumbnail'])) : ?>
-                                        <img src="<?= e($product['thumbnail']) ?>" alt="" class="product-thumb">
+                                        <?php if (!empty($product['thumbnail'])) : ?>
+                                            <img src="<?= e(image_url($product['thumbnail'])) ?>" alt="" class="product-thumb">
                                     <?php else : ?>
                                         <div class="placeholder-thumb">No img</div>
                                     <?php endif; ?>
