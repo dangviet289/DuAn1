@@ -25,16 +25,13 @@ adminComponent('sidebar');
             <h1>Quản lý sản phẩm</h1>
             <div class="subtitle">Theo dõi, chỉnh sửa và bổ sung sản phẩm đang bán trên gian hàng.</div>
         </div>
-        <?php if (!$isStaffUser) : ?>
+        <?php if (isAdmin()) : ?>
             <a href="<?= BASE_URL_ADMIN ?>?act=product-create" class="btn-add">+ Thêm sản phẩm mới</a>
         <?php else : ?>
             <div class="btn-add view-only-button">Chế độ xem</div>
         <?php endif; ?>
     </div>
 
-    <?php if ($isStaffUser) : ?>
-        <div class="staff-notice">Tài khoản nhân viên chỉ có thể xem danh sách sản phẩm, không thể tạo hoặc chỉnh sửa dữ liệu.</div>
-    <?php endif; ?>
 
     <div class="stats">
         <div class="stat-card">
@@ -88,9 +85,11 @@ adminComponent('sidebar');
                                 <td>
                                     <div class="row-actions">
                                         <a href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($product['slug'] ?? '') ?>" class="action-link">Xem</a>
-                                        <?php if (!$isStaffUser) : ?>
+                                        <?php if (isAdmin()) : ?>
                                             <a href="<?= BASE_URL_ADMIN ?>?act=product-edit&amp;product_id=<?= $productId ?>" class="action-link edit">Sửa</a>
                                             <a href="<?= BASE_URL_ADMIN ?>?act=product-delete&amp;product_id=<?= $productId ?>" class="action-link delete" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">Xóa</a>
+                                        <?php else : ?>
+                                            <span class="type-badge">Chỉ xem</span>
                                         <?php endif; ?>
                                     </div>
                                 </td>

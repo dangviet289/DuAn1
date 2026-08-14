@@ -336,7 +336,6 @@ function isAllowedProductImageUrl(string $url): bool
 function productImageUrlToLocalPath(string $url): ?string
 {
     $url = trim($url);
-<<<<<<< HEAD
     if ($url === '') {
         return null;
     }
@@ -371,15 +370,6 @@ function normalizeProductImageUrl(?string $url): string
     $relative = ltrim(str_replace('\\', '/', substr($localPath, strlen(PATH_ROOT))), '/');
 
     return BASE_URL . $relative;
-=======
-    if ($url === '' || !str_starts_with($url, BASE_URL)) {
-        return null;
-    }
-
-    $relative = ltrim(substr($url, strlen(BASE_URL)), '/');
-
-    return PATH_ROOT . str_replace('/', DIRECTORY_SEPARATOR, $relative);
->>>>>>> 7cc691c (update staff)
 }
 
 function isAvailableProductImageUrl(string $url): bool
@@ -425,11 +415,7 @@ function filterAvailableProductImageUrls(array $urls): array
 {
     $available = [];
     foreach ($urls as $url) {
-<<<<<<< HEAD
         $url = normalizeProductImageUrl($url);
-=======
-        $url = trim((string) $url);
->>>>>>> 7cc691c (update staff)
         if ($url === '' || in_array($url, $available, true)) {
             continue;
         }

@@ -38,15 +38,9 @@ include PATH_ROOT . 'views/components/header.php';
                     <h2>Sản phẩm đã đặt</h2>
                     <div class="summary-products">
                         <?php foreach ($lastOrder['items'] as $item) : ?>
-<<<<<<< HEAD
                             <div class="summary-product">
                                 <img class="product-thumb" src="<?= e(normalizeProductImageUrl($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['name'] ?? 'Sản phẩm') ?>">
                                 <div>
-=======
-                            <div>
-                                <img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt="">
-                                <span>
->>>>>>> 7cc691c (update staff)
                                     <strong><?= e($item['name'] ?? 'Sản phẩm') ?></strong>
                                     <span><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></span>
                                 </div>

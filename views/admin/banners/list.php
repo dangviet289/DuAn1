@@ -15,16 +15,13 @@ adminComponent('sidebar');
             <h1>Quản lý banner</h1>
             <div class="subtitle">Quản lý banner hiển thị trên trang chủ, thay đổi thứ tự và trạng thái dễ dàng.</div>
         </div>
-        <?php if (!$isStaffUser) : ?>
+        <?php if (isAdmin()) : ?>
             <a href="<?= BASE_URL_ADMIN ?>banners.php?act=create" class="btn-add">+ Thêm banner mới</a>
         <?php else : ?>
             <div class="btn-add view-only-button">Chế độ xem</div>
         <?php endif; ?>
     </div>
 
-    <?php if ($isStaffUser) : ?>
-        <div class="staff-notice">Tài khoản nhân viên chỉ có thể xem danh sách banner, không thể thêm hoặc chỉnh sửa nội dung.</div>
-    <?php endif; ?>
 
     <div class="table-card">
         <div class="table-head">
@@ -54,14 +51,15 @@ adminComponent('sidebar');
                                 </td>
                                 <td class="cell-mono"><?= (int) $banner['sort_order'] ?></td>
                                 <td>
-                                    <?php if ($isStaffUser) : ?>
-                                        <span class="type-badge">Chỉ xem</span>
-                                    <?php else : ?>
-                                        <div class="row-actions">
+                                    <div class="row-actions">
+                                        <a href="<?= BASE_URL_ADMIN ?>banners.php?act=view&amp;id=<?= (int) $banner['id'] ?>" class="action-link">Xem</a>
+                                        <?php if (isAdmin()) : ?>
                                             <a href="<?= BASE_URL_ADMIN ?>banners.php?act=edit&amp;id=<?= (int) $banner['id'] ?>" class="action-link edit">Sửa</a>
                                             <a href="<?= BASE_URL_ADMIN ?>banners.php?act=delete&amp;id=<?= (int) $banner['id'] ?>" class="action-link delete" onclick="return confirm('Bạn có chắc muốn xóa banner này?');">Xóa</a>
-                                        </div>
-                                    <?php endif; ?>
+                                        <?php else : ?>
+                                            <span class="type-badge">Chỉ xem</span>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

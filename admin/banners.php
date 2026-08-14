@@ -21,15 +21,20 @@ require_once __DIR__ . '/../controllers/AdminBannerController.php';
 refreshAuthenticatedUser();
 
 $act = $_GET['act'] ?? 'list';
-$bannerAdminRoutes = ['list', 'create', 'store', 'edit', 'update', 'delete'];
+// Actions that require admin privileges
+$adminOnlyRoutes = ['create', 'store', 'edit', 'update', 'delete'];
 
-if (in_array($act, $bannerAdminRoutes, true)) {
+if (in_array($act, $adminOnlyRoutes, true)) {
     requireAdminAccess();
 }
 
 switch ($act) {
     case 'list':
         (new AdminBannerController())->list();
+        break;
+
+    case 'view':
+        (new AdminBannerController())->showDetail();
         break;
 
     case 'create':

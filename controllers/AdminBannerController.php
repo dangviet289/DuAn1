@@ -10,6 +10,21 @@ class AdminBannerController
         require_once __DIR__ . '/../views/admin/banners/list.php';
     }
 
+    public function showDetail()
+    {
+        $bannerId = (int) ($_GET['id'] ?? 0);
+        $banner = $bannerId > 0 ? AdminBanner::getById($bannerId) : null;
+
+        if (!$banner) {
+            header('Location: ' . BASE_URL_ADMIN . 'banners.php?act=list');
+            exit();
+        }
+
+        // allow staff to view details (no admin check)
+        $bannerImage = (string) ($banner['image'] ?? '');
+        require_once __DIR__ . '/../views/admin/banners/detail.php';
+    }
+
     public function showCreate()
     {
         requireAdminAccess();

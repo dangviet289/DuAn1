@@ -10,10 +10,12 @@ $adminActiveNav = $adminActiveNav ?? '';
     <nav>
         <div class="nav-label">Quản trị cửa hàng</div>
 
-        <a class="nav-item<?= $adminActiveNav === 'stats' ? ' active' : '' ?>" href="<?= BASE_URL_ADMIN ?>?act=admin-stats">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg>
-            Thống kê
-        </a>
+        <?php if (isAdmin()) : ?>
+            <a class="nav-item<?= $adminActiveNav === 'stats' ? ' active' : '' ?>" href="<?= BASE_URL_ADMIN ?>?act=admin-stats">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg>
+                Thống kê
+            </a>
+        <?php endif; ?>
         <a class="nav-item<?= $adminActiveNav === 'products' ? ' active' : '' ?>" href="<?= BASE_URL_ADMIN ?>?act=product-list">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 12 3 4 7v10l8 4 8-4V7Z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg>
             Sản phẩm

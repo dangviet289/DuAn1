@@ -43,11 +43,7 @@ $hasStockIssue = $hasStockIssue ?? false;
                 <?php foreach ($cartItems as $item) : ?>
                     <article class="cart-item">
                         <a class="cart-item__image" href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($item['slug']) ?>">
-<<<<<<< HEAD
                             <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="<?= e($item['name']) ?>">
-=======
-                            <img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['name']) ?>">
->>>>>>> 7cc691c (update staff)
                         </a>
                         <div class="cart-item__content">
                             <div class="cart-item__top">

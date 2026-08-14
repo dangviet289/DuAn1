@@ -126,15 +126,7 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
                     <?php foreach ($homeCategories as $category) : ?>
                         <a class="cat-card" href="<?= BASE_URL ?>?act=category&amp;slug=<?= urlencode($category['slug']) ?>">
                             <div class="cat-icon">
-<<<<<<< HEAD
                                 <?= resolveCategoryHomeIcon((string) ($category['slug'] ?? ''), $category['image'] ?? null) ?>
-=======
-                                <?php if (!empty($category['image'])) : ?>
-                                    <img class="category-icon-image" src="<?= e(image_url($category['image'])) ?>" alt="<?= e($category['name']) ?>">
-                                <?php else : ?>
-                                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.2"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg>
-                                <?php endif; ?>
->>>>>>> 7cc691c (update staff)
                             </div>
                             <div class="cat-text">
                                 <h3><?= htmlspecialchars($category['name']) ?></h3>
@@ -168,11 +160,7 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
                             <div class="p-media">
                                 <?php if ($percent > 0) : ?><span class="p-badge">-<?= $percent ?>%</span><?php endif; ?>
                                 <?php if (!empty($product['thumbnail'])) : ?>
-<<<<<<< HEAD
                                     <img src="<?= e(normalizeProductImageUrl($product['thumbnail'])) ?>" alt="<?= e($product['name']) ?>">
-=======
-                                    <img src="<?= e(image_url($product['thumbnail'])) ?>" alt="<?= e($product['name']) ?>">
->>>>>>> 7cc691c (update staff)
                                 <?php else : ?>
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
                                 <?php endif; ?>
@@ -217,11 +205,7 @@ foreach (($_SESSION['cart'] ?? []) as $cartItem) {
                             <div class="rank r<?= min(5, $index + 1) ?>"><?= $index + 1 ?></div>
                             <div class="top5-thumb">
                                 <?php if (!empty($product['thumbnail'])) : ?>
-<<<<<<< HEAD
                                     <img src="<?= e(normalizeProductImageUrl($product['thumbnail'])) ?>" alt="<?= e($product['name']) ?>">
-=======
-                                    <img src="<?= e(image_url($product['thumbnail'])) ?>" alt="<?= e($product['name']) ?>">
->>>>>>> 7cc691c (update staff)
                                 <?php else : ?>
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
                                 <?php endif; ?>

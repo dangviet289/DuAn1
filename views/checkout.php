@@ -86,11 +86,7 @@ $total = $total ?? ($subTotal - $discount + $shippingFee);
             <div class="summary-products">
                 <?php foreach ($cartItems as $item) : ?>
                     <div class="summary-product">
-<<<<<<< HEAD
                         <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="">
-=======
-                        <img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt="">
->>>>>>> 7cc691c (update staff)
                         <div><strong><?= e($item['name']) ?></strong><span><?= e(implode(' · ', array_filter([$item['color'], $item['storage']]))) ?> · x<?= (int) $item['quantity'] ?></span></div>
                         <b><?= formatVnd($item['price'] * $item['quantity']) ?></b>
                     </div>
