@@ -66,8 +66,7 @@ class AccountController
         $newPassword = (string) ($_POST['new_password'] ?? '');
         $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
         $storedPassword = UserModel::getPasswordHash((int) $_SESSION['user_id']);
-        $currentIsValid = password_verify($currentPassword, $storedPassword)
-            || ($storedPassword !== '' && hash_equals($storedPassword, $currentPassword));
+        $currentIsValid = password_verify($currentPassword, $storedPassword);
 
         if (!$currentIsValid) {
             $this->redirectWithError('Mật khẩu hiện tại không đúng.');

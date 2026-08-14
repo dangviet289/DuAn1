@@ -204,7 +204,7 @@ class Product
              ORDER BY price ASC, id ASC"
         );
         $stmt->execute([$productId]);
-        return $stmt->fetchAll();
+        return normalizeProductVariants($stmt->fetchAll());
     }
 
     public static function getVariantById($variantId, $productId = null)

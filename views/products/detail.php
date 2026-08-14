@@ -1,45 +1,22 @@
 <?php
-$variants = array_values($variants ?? []);
-
-$galleryImages = [];
-if (!empty($product['thumbnail'])) {
-    $galleryImages[] = $product['thumbnail'];
-}
-foreach (($images ?? []) as $image) {
-    if (!empty($image['image_url']) && !in_array($image['image_url'], $galleryImages, true)) {
-        $galleryImages[] = $image['image_url'];
-    }
-}
-foreach ($variants as $variant) {
-    $variantImage = trim((string) ($variant['image_url'] ?? ''));
-    if ($variantImage !== '' && !in_array($variantImage, $galleryImages, true)) {
-        $galleryImages[] = $variantImage;
-    }
-}
-
-$initialVariant = null;
-foreach ($variants as $variant) {
-    if ((int) ($variant['stock'] ?? 0) > 0) {
-        $initialVariant = $variant;
-        break;
-    }
-}
-$initialVariant = $initialVariant ?? ($variants[0] ?? null);
+$variants = normalizeProductVariants(array_values($variants ?? []));
+$galleryImages = buildProductDetailGallery($product, $images ?? [], $variants);
+$initialVariant = pickInitialProductVariant($variants);
 $displayPrice = $initialVariant ? (float) $initialVariant['price'] : (float) ($product['sale_price'] ?: $product['price']);
 $displayStock = $initialVariant ? (int) $initialVariant['stock'] : (int) ($product['stock'] ?? 0);
-$initialGalleryImage = trim((string) ($initialVariant['image_url'] ?? ''));
-if ($initialGalleryImage === '') {
-    $initialGalleryImage = $galleryImages[0] ?? '';
+$initialGalleryImage = $initialVariant
+    ? resolveVariantDisplayImage($initialVariant, $product, $galleryImages)
+    : ($galleryImages[0] ?? normalizeProductImageUrl($product['thumbnail'] ?? ''));
+
+if ($initialGalleryImage !== '' && !in_array($initialGalleryImage, $galleryImages, true)) {
+    array_unshift($galleryImages, $initialGalleryImage);
 }
 
-$colors = [];
-$storages = [];
-foreach ($variants as $variant) {
-    $color = trim((string) ($variant['color'] ?? ''));
-    $storage = trim((string) ($variant['storage'] ?? ''));
-    if ($color !== '' && !in_array($color, $colors, true)) $colors[] = $color;
-    if ($storage !== '' && !in_array($storage, $storages, true)) $storages[] = $storage;
-}
+$variantOptions = extractProductVariantOptions($variants);
+$colors = $variantOptions['colors'];
+$storages = $variantOptions['storages'];
+$colorOptions = buildProductColorOptions($product, $variants, $initialVariant);
+$variantsForJs = enrichVariantsForDetailJs($variants, $product, $galleryImages);
 
 $specLabels = [
     'screen' => 'Màn hình', 'display' => 'Màn hình', 'chip' => 'Bộ vi xử lý',
@@ -63,7 +40,8 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/products-detail.css?v=20260806">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/storefront-common.css?v=20260812b">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/products-detail.css?v=20260812d">
 </head>
 <body>
 <?php include './views/components/header.php'; ?>
@@ -103,15 +81,50 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
             <?php if (!empty($product['description'])) : ?><p class="description-short"><?= e($product['description']) ?></p><?php endif; ?>
 
             <?php if ($variants) : ?>
-                <div class="section-label">Chọn màu</div>
-                <div class="option-list" id="colorOptions">
-                    <?php foreach ($colors as $color) : ?><button class="option-button" type="button" data-color="<?= e($color) ?>"><?= e($color) ?></button><?php endforeach; ?>
+                <?php if ($storages) : ?>
+                <div class="variant-block">
+                    <div class="section-label">Phiên bản</div>
+                    <div class="storage-grid" id="storageOptions">
+                        <?php foreach ($storages as $storage) : ?>
+                            <button class="storage-option" type="button" data-storage="<?= e($storage) ?>">
+                                <span class="variant-check" aria-hidden="true">✓</span>
+                                <?= e($storage) ?>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
+                <?php endif; ?>
 
-                <div class="section-label">Chọn dung lượng</div>
-                <div class="option-list" id="storageOptions">
-                    <?php foreach ($storages as $storage) : ?><button class="option-button" type="button" data-storage="<?= e($storage) ?>"><?= e($storage) ?></button><?php endforeach; ?>
+                <?php if ($colors) : ?>
+                <div class="variant-block">
+                    <div class="section-label">Màu sắc</div>
+                    <div class="color-list" id="colorOptions">
+                        <?php foreach ($colorOptions as $option) :
+                            $initialColorVariant = null;
+                            foreach ($option['variants'] as $colorVariant) {
+                                if (($colorVariant['storage'] ?? '') === ($initialVariant['storage'] ?? '')) {
+                                    $initialColorVariant = $colorVariant;
+                                    break;
+                                }
+                            }
+                            $initialColorVariant = $initialColorVariant ?? ($option['variants'][0] ?? null);
+                            ?>
+                            <button class="color-option" type="button"
+                                data-color="<?= e($option['color']) ?>"
+                                data-image="<?= e($option['image']) ?>">
+                                <span class="variant-check" aria-hidden="true">✓</span>
+                                <span class="color-option__thumb">
+                                    <img src="<?= e($option['image']) ?>" alt="<?= e($option['color']) ?>">
+                                </span>
+                                <span class="color-option__info">
+                                    <strong class="color-option__name"><?= e($option['color']) ?></strong>
+                                    <span class="color-option__price"><?= $initialColorVariant ? formatVnd((float) $initialColorVariant['price']) : '—' ?></span>
+                                </span>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
+                <?php endif; ?>
             <?php endif; ?>
 
             <div class="availability <?= $displayStock <= 0 ? 'is-empty' : '' ?>" id="availability">
@@ -159,7 +172,7 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
             <div class="related-grid">
                 <?php foreach ($relatedProducts as $related) : ?>
                     <a class="related-card" href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($related['slug']) ?>">
-                        <div class="related-image"><img src="<?= e($related['thumbnail'] ?? '') ?>" alt="<?= e($related['name']) ?>"></div>
+                        <div class="related-image"><img src="<?= e(normalizeProductImageUrl($related['thumbnail'] ?? '')) ?>" alt="<?= e($related['name']) ?>"></div>
                         <div class="related-body"><h3><?= e($related['name']) ?></h3><div class="related-price">Từ <?= formatVnd($related['price']) ?></div></div>
                     </a>
                 <?php endforeach; ?>
@@ -171,96 +184,13 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
 <?php include './views/components/footer.php'; ?>
 
 <script>
-document.querySelectorAll('.gallery-thumb').forEach(function (button) {
-    button.addEventListener('click', function () {
-        document.querySelectorAll('.gallery-thumb').forEach(function (item) { item.classList.remove('is-active'); });
-        button.classList.add('is-active');
-        document.getElementById('mainProductImage').src = button.dataset.image;
-    });
-});
-
-const variants = <?= json_encode($variants, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-const formatter = new Intl.NumberFormat('vi-VN');
-let selectedColor = <?= json_encode((string) ($initialVariant['color'] ?? ''), JSON_UNESCAPED_UNICODE) ?>;
-let selectedStorage = <?= json_encode((string) ($initialVariant['storage'] ?? ''), JSON_UNESCAPED_UNICODE) ?>;
-
-function findVariant(color, storage) {
-    return variants.find(function (variant) { return variant.color === color && variant.storage === storage; }) || null;
-}
-
-function variantsForColor(color) {
-    return variants.filter(function (variant) { return variant.color === color; });
-}
-
-function updateSelection() {
-    document.querySelectorAll('[data-color]').forEach(function (button) {
-        button.classList.toggle('is-active', button.dataset.color === selectedColor);
-    });
-
-    const availableForColor = variantsForColor(selectedColor);
-    document.querySelectorAll('[data-storage]').forEach(function (button) {
-        const match = availableForColor.find(function (variant) { return variant.storage === button.dataset.storage; });
-        button.disabled = !match;
-        button.classList.toggle('is-active', button.dataset.storage === selectedStorage && !!match);
-    });
-
-    let variant = findVariant(selectedColor, selectedStorage);
-    if (!variant && availableForColor.length) {
-        variant = availableForColor.find(function (item) { return Number(item.stock) > 0; }) || availableForColor[0];
-        selectedStorage = variant.storage;
-        document.querySelectorAll('[data-storage]').forEach(function (button) {
-            button.classList.toggle('is-active', button.dataset.storage === selectedStorage && !button.disabled);
-        });
-    }
-
-    if (!variant) return;
-    const stock = Number(variant.stock || 0);
-    document.getElementById('variantId').value = variant.id;
-    document.getElementById('displayPrice').textContent = formatter.format(Number(variant.price)) + 'đ';
-    document.getElementById('variantSku').textContent = 'SKU: ' + (variant.sku || 'Đang cập nhật');
-    if (variant.image_url) {
-        document.getElementById('mainProductImage').src = variant.image_url;
-        document.querySelectorAll('.gallery-thumb').forEach(function (item) {
-            item.classList.toggle('is-active', item.dataset.image === variant.image_url);
-        });
-    }
-    document.getElementById('quantity').max = Math.max(1, stock);
-    if (Number(document.getElementById('quantity').value) > stock && stock > 0) document.getElementById('quantity').value = stock;
-
-    const availability = document.getElementById('availability');
-    availability.classList.toggle('is-empty', stock <= 0);
-    availability.innerHTML = '<span>' + (stock > 0 ? '✓' : '!') + '</span><span>' + (stock > 0 ? 'Phiên bản này còn ' + stock + ' sản phẩm' : 'Phiên bản này đang tạm hết hàng') + '</span>';
-    document.getElementById('addToCartButton').disabled = stock <= 0;
-}
-
-document.querySelectorAll('[data-color]').forEach(function (button) {
-    button.addEventListener('click', function () {
-        selectedColor = button.dataset.color;
-        const available = variantsForColor(selectedColor);
-        const current = findVariant(selectedColor, selectedStorage);
-        if (!current && available.length) selectedStorage = (available.find(function (item) { return Number(item.stock) > 0; }) || available[0]).storage;
-        updateSelection();
-    });
-});
-
-document.querySelectorAll('[data-storage]').forEach(function (button) {
-    button.addEventListener('click', function () {
-        if (button.disabled) return;
-        selectedStorage = button.dataset.storage;
-        updateSelection();
-    });
-});
-
-document.getElementById('decreaseQty').addEventListener('click', function () {
-    const input = document.getElementById('quantity');
-    input.value = Math.max(1, Number(input.value || 1) - 1);
-});
-document.getElementById('increaseQty').addEventListener('click', function () {
-    const input = document.getElementById('quantity');
-    input.value = Math.min(Number(input.max || 1), Number(input.value || 1) + 1);
-});
-
-if (variants.length) updateSelection();
+window.VietPhoneProductDetail = <?= json_encode([
+    'variants' => $variantsForJs,
+    'defaultGalleryImage' => $galleryImages[0] ?? normalizeProductImageUrl($product['thumbnail'] ?? ''),
+    'initialColor' => trim((string) ($initialVariant['color'] ?? '')),
+    'initialStorage' => trim((string) ($initialVariant['storage'] ?? '')),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
+<script src="<?= BASE_URL ?>assets/js/product-detail-variants.js?v=20260812d"></script>
 </body>
 </html>

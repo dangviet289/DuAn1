@@ -34,16 +34,16 @@ include PATH_ROOT . 'views/components/header.php';
                         </div>
                     <?php endif; ?>
                 </section>
-                <section>
+                <section class="success-order-items">
                     <h2>Sản phẩm đã đặt</h2>
-                    <div class="success-products">
+                    <div class="summary-products">
                         <?php foreach ($lastOrder['items'] as $item) : ?>
-                            <div>
-                                <img src="<?= e($item['thumbnail'] ?? '') ?>" alt="">
-                                <span>
+                            <div class="summary-product">
+                                <img class="product-thumb" src="<?= e(normalizeProductImageUrl($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['name'] ?? 'Sản phẩm') ?>">
+                                <div>
                                     <strong><?= e($item['name'] ?? 'Sản phẩm') ?></strong>
-                                    <small><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></small>
-                                </span>
+                                    <span><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></span>
+                                </div>
                                 <b><?= formatVnd(($item['price'] ?? 0) * ($item['quantity'] ?? 1)) ?></b>
                             </div>
                         <?php endforeach; ?>

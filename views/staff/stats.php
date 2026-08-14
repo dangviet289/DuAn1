@@ -15,6 +15,7 @@ if (empty($_SESSION['user_id'])) {
 </head>
 <body>
     <div class="panel">
+        <?php require __DIR__ . '/_flash.php'; ?>
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>📊 Thống kê tổng quan</h2>
             <a href="<?= BASE_URL ?>?act=staff-dashboard" class="btn btn-outline-secondary">← Quay lại</a>

@@ -15,6 +15,7 @@ if (empty($_SESSION['user_id'])) {
 </head>
 <body>
     <div class="panel">
+        <?php require __DIR__ . '/_flash.php'; ?>
         <h2>Xin chào, <?= e($_SESSION['username'] ?? 'Nhân viên') ?> <span class="badge">Staff</span></h2>
         <p class="text-muted">Khu vực dành riêng cho nhân viên. Bạn có thể xem thông tin và quản lý một số mục giới hạn.</p>
 
@@ -29,7 +30,7 @@ if (empty($_SESSION['user_id'])) {
             <div class="col-md-6">
                 <div class="card">
                     <h5>📦 Đơn hàng</h5>
-                    <p>Xem danh sách các đơn hàng, chi tiết và trạng thái.</p>
+                    <p>Xem danh sách các đơn hàng, chi tiết và xác nhận đơn hàng mới.</p>
                     <a class="btn-link" href="<?= BASE_URL ?>?act=staff-orders">Xem đơn hàng</a>
                 </div>
             </div>

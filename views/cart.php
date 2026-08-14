@@ -30,7 +30,7 @@ include PATH_ROOT . 'views/components/header.php';
                 <?php foreach ($cartItems as $item) : ?>
                     <article class="cart-item">
                         <a class="cart-item__image" href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($item['slug']) ?>">
-                            <img src="<?= e($item['thumbnail']) ?>" alt="<?= e($item['name']) ?>">
+                            <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="<?= e($item['name']) ?>">
                         </a>
                         <div class="cart-item__content">
                             <div class="cart-item__top">

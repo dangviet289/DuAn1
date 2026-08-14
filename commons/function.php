@@ -278,6 +278,10 @@ function isAllowedProductImageUrl(string $url): bool
         return false;
     }
 
+    if (productImageUrlToLocalPath($url) !== null) {
+        return true;
+    }
+
     $allowedPrefixes = [
         BASE_URL . 'uploads/imageSanPham/',
         BASE_URL . 'uploads/products/',
@@ -290,6 +294,100 @@ function isAllowedProductImageUrl(string $url): bool
     }
 
     return false;
+}
+
+function productImageUrlToLocalPath(string $url): ?string
+{
+    $url = trim($url);
+    if ($url === '') {
+        return null;
+    }
+
+    if (preg_match('#/uploads/(.+)$#i', $url, $matches)) {
+        $relative = 'uploads/' . rawurldecode($matches[1]);
+
+        return PATH_ROOT . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    }
+
+    if (str_starts_with($url, BASE_URL)) {
+        $relative = ltrim(substr($url, strlen(BASE_URL)), '/');
+
+        return PATH_ROOT . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    }
+
+    return null;
+}
+
+function normalizeProductImageUrl(?string $url): string
+{
+    $url = trim((string) $url);
+    if ($url === '') {
+        return '';
+    }
+
+    $localPath = productImageUrlToLocalPath($url);
+    if ($localPath === null) {
+        return $url;
+    }
+
+    $relative = ltrim(str_replace('\\', '/', substr($localPath, strlen(PATH_ROOT))), '/');
+
+    return BASE_URL . $relative;
+}
+
+function isAvailableProductImageUrl(string $url): bool
+{
+    $url = trim($url);
+    if ($url === '') {
+        return false;
+    }
+
+    $localPath = productImageUrlToLocalPath($url);
+    if ($localPath !== null) {
+        return is_file($localPath);
+    }
+
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return false;
+    }
+
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'HEAD',
+            'timeout' => 4,
+            'ignore_errors' => true,
+            'user_agent' => 'VietPhone/1.0',
+        ],
+        'ssl' => [
+            'verify_peer' => true,
+            'verify_peer_name' => true,
+        ],
+    ]);
+
+    $headers = @get_headers($url, true, $context);
+    if (!$headers) {
+        return false;
+    }
+
+    $statusLine = is_array($headers[0]) ? end($headers[0]) : $headers[0];
+
+    return is_string($statusLine) && str_contains($statusLine, '200');
+}
+
+function filterAvailableProductImageUrls(array $urls): array
+{
+    $available = [];
+    foreach ($urls as $url) {
+        $url = normalizeProductImageUrl($url);
+        if ($url === '' || in_array($url, $available, true)) {
+            continue;
+        }
+        if (isAvailableProductImageUrl($url)) {
+            $available[] = $url;
+        }
+    }
+
+    return $available;
 }
 
 function isAllowedBannerImageUrl(string $url): bool
@@ -365,15 +463,203 @@ function resolveProductThumbnail(?string $selectedUrl, ?array $uploadFile, ?stri
 {
     $selectedUrl = trim((string) $selectedUrl);
     if ($selectedUrl !== '' && isAllowedProductImageUrl($selectedUrl)) {
-        return $selectedUrl;
+        return normalizeProductImageUrl($selectedUrl);
     }
 
     $uploaded = uploadImageFile($uploadFile ?? [], $existing);
     if ($uploaded !== null && $uploaded !== '') {
-        return $uploaded;
+        return normalizeProductImageUrl($uploaded);
     }
 
-    return (string) ($existing ?? '');
+    return normalizeProductImageUrl((string) ($existing ?? ''));
+}
+
+function normalizeProductVariants(array $variants): array
+{
+    return array_values(array_map(static function (array $variant): array {
+        $variant['color'] = trim((string) ($variant['color'] ?? ''));
+        $variant['storage'] = trim((string) ($variant['storage'] ?? ''));
+        $variant['image_url'] = normalizeProductImageUrl($variant['image_url'] ?? '');
+
+        return $variant;
+    }, $variants));
+}
+
+function pickInitialProductVariant(array $variants): ?array
+{
+    foreach ($variants as $variant) {
+        if ((int) ($variant['stock'] ?? 0) > 0) {
+            return $variant;
+        }
+    }
+
+    return $variants[0] ?? null;
+}
+
+function buildProductDetailGallery(array $product, array $images, array $variants): array
+{
+    $galleryImages = [];
+
+    $appendImage = static function (?string $url) use (&$galleryImages): void {
+        $normalized = normalizeProductImageUrl($url ?? '');
+        if ($normalized !== '' && !in_array($normalized, $galleryImages, true)) {
+            $galleryImages[] = $normalized;
+        }
+    };
+
+    $appendImage($product['thumbnail'] ?? '');
+    foreach ($images as $image) {
+        $appendImage($image['image_url'] ?? '');
+    }
+    foreach ($variants as $variant) {
+        $appendImage($variant['image_url'] ?? '');
+    }
+
+    $galleryImages = filterAvailableProductImageUrls($galleryImages);
+    if (!$galleryImages) {
+        $appendImage($product['thumbnail'] ?? '');
+    }
+
+    return $galleryImages;
+}
+
+function resolveVariantDisplayImage(array $variant, array $product, array $galleryImages = []): string
+{
+    $variantImage = normalizeProductImageUrl($variant['image_url'] ?? '');
+    if ($variantImage !== '' && isAvailableProductImageUrl($variantImage)) {
+        return $variantImage;
+    }
+
+    foreach ($galleryImages as $galleryImage) {
+        if ($galleryImage !== '') {
+            return $galleryImage;
+        }
+    }
+
+    return normalizeProductImageUrl($product['thumbnail'] ?? '');
+}
+
+function extractProductVariantOptions(array $variants): array
+{
+    $colors = [];
+    $storages = [];
+
+    foreach ($variants as $variant) {
+        $color = $variant['color'] ?? '';
+        $storage = $variant['storage'] ?? '';
+        if ($color !== '' && !in_array($color, $colors, true)) {
+            $colors[] = $color;
+        }
+        if ($storage !== '' && !in_array($storage, $storages, true)) {
+            $storages[] = $storage;
+        }
+    }
+
+    return [
+        'colors' => $colors,
+        'storages' => $storages,
+    ];
+}
+
+function buildProductColorOptions(array $product, array $variants, ?array $initialVariant): array
+{
+    $variantOptions = extractProductVariantOptions($variants);
+    $defaultThumb = normalizeProductImageUrl($product['thumbnail'] ?? '');
+    $preferredStorage = trim((string) ($initialVariant['storage'] ?? ''));
+    $colorOptions = [];
+
+    foreach ($variantOptions['colors'] as $color) {
+        $colorVariants = array_values(array_filter(
+            $variants,
+            static fn(array $variant): bool => ($variant['color'] ?? '') === $color
+        ));
+        $image = $defaultThumb;
+
+        foreach ($colorVariants as $colorVariant) {
+            if ($preferredStorage !== '' && ($colorVariant['storage'] ?? '') !== $preferredStorage) {
+                continue;
+            }
+            $variantImage = normalizeProductImageUrl($colorVariant['image_url'] ?? '');
+            if ($variantImage !== '' && isAvailableProductImageUrl($variantImage)) {
+                $image = $variantImage;
+                break;
+            }
+        }
+
+        if ($image === $defaultThumb) {
+            foreach ($colorVariants as $colorVariant) {
+                $variantImage = normalizeProductImageUrl($colorVariant['image_url'] ?? '');
+                if ($variantImage !== '' && isAvailableProductImageUrl($variantImage)) {
+                    $image = $variantImage;
+                    break;
+                }
+            }
+        }
+
+        $colorOptions[] = [
+            'color' => $color,
+            'image' => $image,
+            'variants' => $colorVariants,
+        ];
+    }
+
+    return $colorOptions;
+}
+
+function enrichVariantsForDetailJs(array $variants, array $product, array $galleryImages): array
+{
+    return array_map(static function (array $variant) use ($product, $galleryImages): array {
+        $variant['display_image'] = resolveVariantDisplayImage($variant, $product, $galleryImages);
+
+        return $variant;
+    }, $variants);
+}
+
+function categoryHomeIconSvg(string $slug): string
+{
+    $icons = [
+        'dien-thoai' => <<<'SVG'
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect>
+    <line x1="11" y1="18.5" x2="13" y2="18.5"></line>
+    <line x1="11" y1="5.5" x2="13" y2="5.5"></line>
+</svg>
+SVG,
+        'laptop' => <<<'SVG'
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="11" rx="1.8"></rect>
+    <path d="M2 18h20"></path>
+    <path d="M8 18v1.8h8V18"></path>
+</svg>
+SVG,
+    ];
+
+    return $icons[$slug] ?? <<<'SVG'
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+</svg>
+SVG;
+}
+
+function resolveCategoryHomeIcon(string $slug, ?string $imageUrl = null): string
+{
+    $knownSlugs = ['dien-thoai', 'laptop'];
+    if (in_array($slug, $knownSlugs, true)) {
+        return categoryHomeIconSvg($slug);
+    }
+
+    $imageUrl = trim((string) $imageUrl);
+    if ($imageUrl !== '') {
+        $normalized = normalizeProductImageUrl($imageUrl);
+        if ($normalized !== '' && isAvailableProductImageUrl($normalized)) {
+            return '<img class="category-icon-image" src="' . e($normalized) . '" alt="">';
+        }
+    }
+
+    return categoryHomeIconSvg($slug);
 }
 
 function discountPercent($price, $salePrice)
@@ -437,8 +723,7 @@ function requireAdminOrStaffAccess()
     }
 
     if (!isAdminOrStaff()) {
-        header('Location: ' . BASE_URL);
-        exit;
+        denyAccess('Bạn không có quyền truy cập.');
     }
 }
 
@@ -450,9 +735,26 @@ function requireAdminAccess()
     }
 
     if (!isAdmin()) {
-        header('Location: ' . BASE_URL_ADMIN . '?act=product-list');
+        denyAccess('Bạn không có quyền truy cập.');
+    }
+}
+
+function denyAccess(string $message = 'Bạn không có quyền truy cập.'): void
+{
+    setFlashMessage('access', 'error', $message);
+
+    if (isStaff()) {
+        header('Location: ' . BASE_URL . '?act=staff-dashboard');
         exit;
     }
+
+    if (isLoggedIn()) {
+        header('Location: ' . BASE_URL);
+        exit;
+    }
+
+    header('Location: ' . BASE_URL . '?act=login');
+    exit;
 }
 
 function uploadImageFile($file, $existingPath = null)

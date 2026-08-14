@@ -1,18 +1,30 @@
 <?php
 
-session_start();
-
 chdir(__DIR__ . '/..');
+
+$requestUsesHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+session_set_cookie_params([
+    'httponly' => true,
+    'secure' => $requestUsesHttps,
+    'samesite' => 'Lax',
+    'path' => '/',
+]);
+session_start();
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 
 require_once __DIR__ . '/../commons/env.php';
 require_once __DIR__ . '/../commons/function.php';
 require_once __DIR__ . '/../controllers/AdminBannerController.php';
 
+refreshAuthenticatedUser();
+
 $act = $_GET['act'] ?? 'list';
 $bannerAdminRoutes = ['list', 'create', 'store', 'edit', 'update', 'delete'];
 
 if (in_array($act, $bannerAdminRoutes, true)) {
-    requireAdminOrStaffAccess();
+    requireAdminAccess();
 }
 
 switch ($act) {
@@ -41,7 +53,6 @@ switch ($act) {
         break;
 
     default:
-        http_response_code(404);
-        echo 'Không tìm thấy trang quản trị banner.';
-        break;
+        header('Location: ' . BASE_URL_ADMIN . 'banners.php?act=list');
+        exit;
 }
