@@ -15,6 +15,43 @@ function e($value)
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+if (!function_exists('image_url')) {
+    function image_url(?string $path, ?string $default = null): string
+    {
+        $path = trim((string) ($path ?? ''));
+
+        if ($path === '') {
+            if ($default !== null && $default !== '') {
+                return rtrim(BASE_URL, '/') . '/' . ltrim($default, '/');
+            }
+            return rtrim(BASE_URL, '/') . '/assets/img/placeholder.png';
+        }
+
+        // Absolute URL (http/https)
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        // Protocol relative
+        if (preg_match('#^//+#', $path)) {
+            return $path;
+        }
+
+        // Already starts with BASE_URL
+        if (str_starts_with($path, BASE_URL)) {
+            return $path;
+        }
+
+        // Absolute path on server
+        if (str_starts_with($path, '/')) {
+            return rtrim(BASE_URL, '/') . $path;
+        }
+
+        // Relative path (uploads/...)
+        return rtrim(BASE_URL, '/') . '/' . ltrim($path, '/');
+    }
+}
+
 function isLoggedIn()
 {
     return !empty($_SESSION['user_id']);
@@ -299,6 +336,7 @@ function isAllowedProductImageUrl(string $url): bool
 function productImageUrlToLocalPath(string $url): ?string
 {
     $url = trim($url);
+<<<<<<< HEAD
     if ($url === '') {
         return null;
     }
@@ -333,6 +371,15 @@ function normalizeProductImageUrl(?string $url): string
     $relative = ltrim(str_replace('\\', '/', substr($localPath, strlen(PATH_ROOT))), '/');
 
     return BASE_URL . $relative;
+=======
+    if ($url === '' || !str_starts_with($url, BASE_URL)) {
+        return null;
+    }
+
+    $relative = ltrim(substr($url, strlen(BASE_URL)), '/');
+
+    return PATH_ROOT . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+>>>>>>> 7cc691c (update staff)
 }
 
 function isAvailableProductImageUrl(string $url): bool
@@ -378,7 +425,11 @@ function filterAvailableProductImageUrls(array $urls): array
 {
     $available = [];
     foreach ($urls as $url) {
+<<<<<<< HEAD
         $url = normalizeProductImageUrl($url);
+=======
+        $url = trim((string) $url);
+>>>>>>> 7cc691c (update staff)
         if ($url === '' || in_array($url, $available, true)) {
             continue;
         }

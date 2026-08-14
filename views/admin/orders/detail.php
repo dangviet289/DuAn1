@@ -72,7 +72,7 @@ adminComponent('sidebar');
                         <div class="detail-product">
                             <div class="detail-product-thumb">
                                 <?php if (!empty($item['thumbnail'])) : ?>
-                                    <img src="<?= e($item['thumbnail']) ?>" alt="">
+                                    <img src="<?= e(image_url($item['thumbnail'])) ?>" alt="">
                                 <?php else : ?>
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke="var(--teal)" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"></rect></svg>
                                 <?php endif; ?>

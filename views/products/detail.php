@@ -1,4 +1,5 @@
 <?php
+<<<<<<< HEAD
 $variants = normalizeProductVariants(array_values($variants ?? []));
 $galleryImages = buildProductDetailGallery($product, $images ?? [], $variants);
 $initialVariant = pickInitialProductVariant($variants);
@@ -9,6 +10,40 @@ $initialGalleryImage = $initialVariant
     : ($galleryImages[0] ?? normalizeProductImageUrl($product['thumbnail'] ?? ''));
 
 if ($initialGalleryImage !== '' && !in_array($initialGalleryImage, $galleryImages, true)) {
+=======
+// Defensive defaults
+$product = $product ?? [];
+$variants = array_values($variants ?? []);
+$images = $images ?? [];
+$specifications = $specifications ?? [];
+$relatedProducts = $relatedProducts ?? [];
+
+$galleryImages = [];
+    if (!empty($product['thumbnail'])) {
+    $galleryImages[] = $product['thumbnail'];
+}
+foreach (($images ?? []) as $image) {
+    if (!empty($image['image_url']) && !in_array($image['image_url'], $galleryImages, true)) {
+        $galleryImages[] = $image['image_url'];
+    }
+}
+$galleryImages = filterAvailableProductImageUrls($galleryImages);
+
+$initialVariant = null;
+foreach ($variants as $variant) {
+    if ((int) ($variant['stock'] ?? 0) > 0) {
+        $initialVariant = $variant;
+        break;
+    }
+}
+$initialVariant = $initialVariant ?? ($variants[0] ?? null);
+$displayPrice = $initialVariant ? (float) $initialVariant['price'] : (float) ($product['sale_price'] ?: $product['price']);
+$displayStock = $initialVariant ? (int) $initialVariant['stock'] : (int) ($product['stock'] ?? 0);
+$initialGalleryImage = trim((string) ($initialVariant['image_url'] ?? ''));
+if ($initialGalleryImage === '' || !isAvailableProductImageUrl($initialGalleryImage)) {
+    $initialGalleryImage = $galleryImages[0] ?? '';
+} elseif (!in_array($initialGalleryImage, $galleryImages, true)) {
+>>>>>>> 7cc691c (update staff)
     array_unshift($galleryImages, $initialGalleryImage);
 }
 
@@ -172,7 +207,11 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
             <div class="related-grid">
                 <?php foreach ($relatedProducts as $related) : ?>
                     <a class="related-card" href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($related['slug']) ?>">
+<<<<<<< HEAD
                         <div class="related-image"><img src="<?= e(normalizeProductImageUrl($related['thumbnail'] ?? '')) ?>" alt="<?= e($related['name']) ?>"></div>
+=======
+                        <div class="related-image"><img src="<?= e(image_url($related['thumbnail'] ?? '')) ?>" alt="<?= e($related['name']) ?>"></div>
+>>>>>>> 7cc691c (update staff)
                         <div class="related-body"><h3><?= e($related['name']) ?></h3><div class="related-price">Từ <?= formatVnd($related['price']) ?></div></div>
                     </a>
                 <?php endforeach; ?>

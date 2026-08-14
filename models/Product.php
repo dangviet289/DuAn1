@@ -197,12 +197,20 @@ class Product
     public static function getVariants($productId)
     {
         $conn = connectDB();
-        $stmt = $conn->prepare(
-            "SELECT id, product_id, sku, color, storage, price, stock, image_url
-             FROM product_variants
-             WHERE product_id = ?
-             ORDER BY price ASC, id ASC"
-        );
+        $cols = 'id, product_id, sku, color, storage, price, stock';
+        // Detect if image_url column exists to remain compatible with older schemas
+        try {
+            $hasImage = (bool) $conn->query("SHOW COLUMNS FROM product_variants LIKE 'image_url'")->fetchColumn();
+        } catch (Throwable $e) {
+            $hasImage = false;
+        }
+
+        if ($hasImage) {
+            $cols .= ', image_url';
+        }
+
+        $sql = "SELECT $cols FROM product_variants WHERE product_id = ? ORDER BY price ASC, id ASC";
+        $stmt = $conn->prepare($sql);
         $stmt->execute([$productId]);
         return normalizeProductVariants($stmt->fetchAll());
     }
@@ -210,9 +218,17 @@ class Product
     public static function getVariantById($variantId, $productId = null)
     {
         $conn = connectDB();
-        $sql = "SELECT id, product_id, sku, color, storage, price, stock, image_url
-                FROM product_variants
-                WHERE id = :variant_id";
+        $cols = 'id, product_id, sku, color, storage, price, stock';
+        try {
+            $hasImage = (bool) $conn->query("SHOW COLUMNS FROM product_variants LIKE 'image_url'")->fetchColumn();
+        } catch (Throwable $e) {
+            $hasImage = false;
+        }
+        if ($hasImage) {
+            $cols .= ', image_url';
+        }
+
+        $sql = "SELECT $cols FROM product_variants WHERE id = :variant_id";
         $params = [':variant_id' => (int) $variantId];
 
         if ($productId !== null) {
@@ -294,33 +310,56 @@ class Product
             }
 
             $keptIds = [];
-            $insertStmt = $conn->prepare(
-                'INSERT INTO product_variants (product_id, sku, color, storage, price, stock, image_url)
-                 VALUES (:product_id, :sku, :color, :storage, :price, :stock, :image_url)'
-            );
-            $updateStmt = $conn->prepare(
-                'UPDATE product_variants SET
-                    sku = :sku, color = :color, storage = :storage, price = :price, stock = :stock, image_url = :image_url
-                 WHERE id = :id AND product_id = :product_id'
-            );
+            // Check whether the image_url column exists to support older DB schemas
+            try {
+                $hasImage = (bool) $conn->query("SHOW COLUMNS FROM product_variants LIKE 'image_url'")->fetchColumn();
+            } catch (Throwable $e) {
+                $hasImage = false;
+            }
+
+            if ($hasImage) {
+                $insertStmt = $conn->prepare(
+                    'INSERT INTO product_variants (product_id, sku, color, storage, price, stock, image_url)
+                     VALUES (:product_id, :sku, :color, :storage, :price, :stock, :image_url)'
+                );
+                $updateStmt = $conn->prepare(
+                    'UPDATE product_variants SET
+                        sku = :sku, color = :color, storage = :storage, price = :price, stock = :stock, image_url = :image_url
+                     WHERE id = :id AND product_id = :product_id'
+                );
+            } else {
+                $insertStmt = $conn->prepare(
+                    'INSERT INTO product_variants (product_id, sku, color, storage, price, stock)
+                     VALUES (:product_id, :sku, :color, :storage, :price, :stock)'
+                );
+                $updateStmt = $conn->prepare(
+                    'UPDATE product_variants SET
+                        sku = :sku, color = :color, storage = :storage, price = :price, stock = :stock
+                     WHERE id = :id AND product_id = :product_id'
+                );
+            }
 
             foreach ($variants as $variant) {
                 $variantId = (int) ($variant['id'] ?? 0);
-                $params = [
+                $baseParams = [
                     ':product_id' => (int) $productId,
                     ':sku' => $variant['sku'],
                     ':color' => $variant['color'],
                     ':storage' => $variant['storage'],
                     ':price' => (float) $variant['price'],
                     ':stock' => (int) $variant['stock'],
-                    ':image_url' => ($variant['image_url'] ?? '') !== '' ? $variant['image_url'] : null,
                 ];
 
+                if (!empty($hasImage)) {
+                    $baseParams[':image_url'] = ($variant['image_url'] ?? '') !== '' ? $variant['image_url'] : null;
+                }
+
                 if ($variantId > 0 && in_array($variantId, $existingIds, true)) {
-                    $updateStmt->execute([':id' => $variantId] + $params);
+                    $execParams = [':id' => $variantId] + $baseParams;
+                    $updateStmt->execute($execParams);
                     $keptIds[] = $variantId;
                 } else {
-                    $insertStmt->execute($params);
+                    $insertStmt->execute($baseParams);
                     $keptIds[] = (int) $conn->lastInsertId();
                 }
             }

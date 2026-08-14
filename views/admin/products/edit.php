@@ -155,7 +155,7 @@ adminComponent('sidebar');
                     <h3>Xem trước</h3>
                     <div class="preview-image-wrap<?= $currentThumbnail === '' ? ' is-empty' : '' ?>" id="previewImageWrap">
                         <?php if ($currentThumbnail !== '') : ?>
-                            <img id="previewImage" src="<?= e($currentThumbnail) ?>" alt="">
+                            <img id="previewImage" src="<?= e(image_url($currentThumbnail)) ?>" alt="">
                         <?php else : ?>
                             <span id="previewPlaceholder">Chưa chọn ảnh</span>
                             <img id="previewImage" src="" alt="" hidden>

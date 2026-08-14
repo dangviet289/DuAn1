@@ -125,6 +125,11 @@ class StaffController
         $stmt->execute();
         $totalCustomers = $stmt->fetch()['total'];
 
+        // Top products by sold count (for staff chart)
+        $stmt = $conn->prepare("SELECT id, name, sold FROM products ORDER BY sold DESC LIMIT 12");
+        $stmt->execute();
+        $productSales = $stmt->fetchAll();
+
         require_once __DIR__ . '/../views/staff/stats.php';
     }
 }

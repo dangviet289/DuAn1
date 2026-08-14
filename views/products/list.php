@@ -1,4 +1,9 @@
 <?php
+$pageTitle = $pageTitle ?? 'Sản phẩm';
+// Ensure category is an array when used as array-access in templates
+$category = (array) ($category ?? []);
+$categories = $categories ?? [];
+$products = $products ?? [];
 $isCategoryPage = !empty($category);
 $selectedSort = $_GET['sort'] ?? 'newest';
 ?>
@@ -90,7 +95,11 @@ $selectedSort = $_GET['sort'] ?? 'newest';
                     <a class="catalog-card" href="<?= BASE_URL ?>?act=product-detail&amp;slug=<?= urlencode($item['slug']) ?>">
                         <div class="catalog-card__image">
                             <?php if ($discount > 0) : ?><span class="discount">-<?= $discount ?>%</span><?php endif; ?>
+<<<<<<< HEAD
                             <img src="<?= e(normalizeProductImageUrl($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['name']) ?>">
+=======
+                            <img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['name']) ?>">
+>>>>>>> 7cc691c (update staff)
                         </div>
                         <div class="catalog-card__body">
                             <div class="catalog-card__meta"><?= e($item['category_name'] ?? 'Sản phẩm') ?></div>

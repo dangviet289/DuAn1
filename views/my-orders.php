@@ -17,7 +17,7 @@ include PATH_ROOT . 'views/components/header.php';
         <a href="<?= BASE_URL ?>?act=products">Tiếp tục mua sắm</a>
     </div>
 
-    <?php if ($orderFlash) : storefrontComponent('storefront-alert', ['alertType' => $orderFlash['type'], 'alertMessage' => $orderFlash['message']]); endif; ?>
+    <?php $orderFlash = $orderFlash ?? null; if ($orderFlash) : storefrontComponent('storefront-alert', ['alertType' => $orderFlash['type'], 'alertMessage' => $orderFlash['message']]); endif; ?>
 
     <nav class="order-filters" aria-label="Lọc đơn hàng">
         <?php foreach ($statusFilters as $filterValue => $filterLabel) : ?>
@@ -25,7 +25,7 @@ include PATH_ROOT . 'views/components/header.php';
         <?php endforeach; ?>
     </nav>
 
-    <?php if (!$orders) : ?>
+    <?php $orders = $orders ?? []; if (!$orders) : ?>
         <section class="storefront-empty">
             <div class="storefront-empty__icon" aria-hidden="true">📦</div>
             <h2>Chưa có đơn hàng phù hợp</h2>
@@ -43,6 +43,7 @@ include PATH_ROOT . 'views/components/header.php';
                     <div class="order-card__body">
                         <div class="order-products">
                             <?php foreach (array_slice($order['items'], 0, 3) as $item) : ?>
+<<<<<<< HEAD
                                 <div class="summary-product order-product">
                                     <img class="product-thumb" src="<?= e(normalizeProductImageUrl($item['thumbnail'] ?? '')) ?>" alt="<?= e($item['product_name'] ?? 'Sản phẩm') ?>">
                                     <div>
@@ -55,6 +56,11 @@ include PATH_ROOT . 'views/components/header.php';
                                         </strong>
                                         <span><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></span>
                                     </div>
+=======
+                                <div class="order-product">
+                                    <a href="<?= !empty($item['slug']) ? BASE_URL . '?act=product-detail&amp;slug=' . urlencode($item['slug']) : '#' ?>"><img src="<?= e(image_url($item['thumbnail'] ?? '')) ?>" alt=""></a>
+                                    <div><strong><?= e($item['product_name'] ?? 'Sản phẩm') ?></strong><span><?= e(implode(' · ', array_filter([$item['color'] ?? '', $item['storage'] ?? '']))) ?> · x<?= (int) ($item['quantity'] ?? 1) ?></span></div>
+>>>>>>> 7cc691c (update staff)
                                     <b><?= formatVnd(((float) ($item['price'] ?? 0)) * ((int) ($item['quantity'] ?? 1))) ?></b>
                                 </div>
                             <?php endforeach; ?>
