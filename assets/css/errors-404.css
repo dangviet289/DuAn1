@@ -1,0 +1,4 @@
+body { background: #f8fafc; color: #0f172a; }
+        .not-found { min-height: 80vh; display: grid; place-items: center; padding: 24px; }
+        .not-found-card { max-width: 560px; padding: 48px; border-radius: 24px; background: #fff; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 20px 50px rgba(15, 23, 42, .08); }
+        .code { color: #FD8201; font-size: 72px; font-weight: 800; line-height: 1; }

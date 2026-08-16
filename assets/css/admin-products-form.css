@@ -1,0 +1,8 @@
+body { background: #f4f6f9; }
+        .admin-header { background: #fff; padding: 20px 0; margin-bottom: 28px; box-shadow: 0 2px 8px rgba(15,23,42,.07); }
+        .form-container { background: #fff; padding: 28px; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,.06); }
+        .section-box { padding: 20px; border: 1px solid #dee2e6; border-radius: 14px; background: #fafbfc; }
+        .variant-row { padding: 16px; border: 1px solid #dce3ec; border-radius: 12px; background: #fff; }
+        .variant-number { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; background: #FFF5EC; color: #FD8201; font-weight: 800; }
+        .required-note { font-size: 13px; color: #64748b; }
+        .current-image { width: 120px; height: 120px; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; }
