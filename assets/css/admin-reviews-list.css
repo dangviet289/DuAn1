@@ -1,0 +1,58 @@
+/* Admin Reviews List Styling */
+.product-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mini-thumb {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border, #e2e8f0);
+}
+
+.star-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #fffbeb;
+    color: #f59e0b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.star-badge small {
+    color: #b45309;
+    font-size: 11px;
+    margin-left: 4px;
+}
+
+.cell-comment {
+    max-width: 280px;
+    white-space: normal;
+    word-break: break-word;
+    font-size: 13px;
+    color: var(--text, #334155);
+}
+
+.btn-delete {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+
+.btn-delete:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+}

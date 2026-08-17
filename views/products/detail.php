@@ -166,6 +166,55 @@ $specificationTitle = $categorySlug === 'dien-thoai' ? 'Thông số Điện tho�
         </article>
     </section>
 
+    <section class="panel reviews-panel" id="reviews">
+        <div class="reviews-head">
+            <h2>Đánh giá từ khách hàng</h2>
+            <div class="reviews-summary">
+                <div class="summary-score">
+                    <strong><?= number_format((float) ($product['rating'] ?? 0), 1) ?></strong>
+                    <div class="stars-gold">
+                        <?php
+                        $avg = (float) ($product['rating'] ?? 0);
+                        for ($i = 1; $i <= 5; $i++) {
+                            echo $i <= round($avg) ? '★' : '☆';
+                        }
+                        ?>
+                    </div>
+                    <span><?= (int) ($product['review_count'] ?? 0) ?> đánh giá</span>
+                </div>
+            </div>
+        </div>
+
+        <?php $reviews = $reviews ?? []; if (!empty($reviews)) : ?>
+            <div class="reviews-list">
+                <?php foreach ($reviews as $rev) : ?>
+                    <div class="review-card">
+                        <div class="review-card__header">
+                            <div class="avatar-circle"><?= mb_strtoupper(mb_substr($rev['customer_name'] ?? 'K', 0, 1)) ?></div>
+                            <div class="review-author">
+                                <strong><?= e($rev['customer_name'] ?? 'Khách hàng') ?></strong>
+                                <span class="verified-purchase">✓ Đã mua hàng</span>
+                            </div>
+                            <span class="review-date"><?= e(formatDateTimeVi($rev['created_at'])) ?></span>
+                        </div>
+                        <div class="review-card__rating">
+                            <?php for ($i = 1; $i <= 5; $i++) : ?>
+                                <span class="star-icon <?= $i <= (int) $rev['rating'] ? 'is-filled' : '' ?>">★</span>
+                            <?php endfor; ?>
+                        </div>
+                        <?php if (!empty($rev['comment'])) : ?>
+                            <p class="review-card__comment"><?= e($rev['comment']) ?></p>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php else : ?>
+            <div class="no-reviews">
+                <p>Chưa có đánh giá nào cho sản phẩm này. Khách hàng sau khi mua hàng thành công có thể gửi đánh giá tại mục Đơn hàng của tôi.</p>
+            </div>
+        <?php endif; ?>
+    </section>
+
     <?php if (!empty($relatedProducts)) : ?>
         <section class="related">
             <div class="related-head"><h2 class="h4 mb-0">Sản phẩm cùng danh mục</h2><a href="<?= BASE_URL ?>?act=category&amp;slug=<?= urlencode($product['category_slug']) ?>">Xem tất cả →</a></div>

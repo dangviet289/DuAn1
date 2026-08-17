@@ -3,6 +3,7 @@
 require_once './models/Product.php';
 require_once './models/Order.php';
 require_once './models/Address.php';
+require_once './models/Review.php';
 
 class CheckoutController
 {
@@ -344,6 +345,94 @@ class CheckoutController
             setFlashMessage('orders', 'error', 'Chỉ có thể hủy đơn hàng đang chờ xác nhận.');
         }
         header('Location: ' . BASE_URL . '?act=my-orders');
+        exit;
+    }
+
+    public function confirmDelivery(): void
+    {
+        $this->requireValidPost('my-orders');
+        $this->requireLoginForOrders();
+        $orderId = (int) ($_POST['order_id'] ?? 0);
+        $order = $orderId > 0 ? Order::getByIdAndUserId($orderId, (int) $_SESSION['user_id']) : false;
+
+        if (!$order || !in_array(($order['status'] ?? ''), ['shipping', 'delivered'], true)) {
+            setFlashMessage('orders', 'error', 'Chỉ có thể xác nhận đơn hàng đang giao hoặc đã giao.');
+            header('Location: ' . BASE_URL . '?act=my-orders');
+            exit;
+        }
+
+        Order::updateStatus($orderId, 'completed');
+        setFlashMessage('orders', 'success', 'Cảm ơn bạn! Đơn hàng #' . $orderId . ' đã giao thành công. Hãy để lại đánh giá của bạn nhé.');
+        header('Location: ' . BASE_URL . '?act=review-form&id=' . $orderId);
+        exit;
+    }
+
+    public function reviewForm(): void
+    {
+        $this->requireLoginForOrders();
+        $orderId = (int) ($_GET['id'] ?? 0);
+        $order = $orderId > 0 ? Order::getByIdAndUserId($orderId, (int) $_SESSION['user_id']) : false;
+
+        if (!$order || ($order['status'] ?? '') !== 'completed') {
+            setFlashMessage('orders', 'error', 'Chỉ có thể đánh giá đơn hàng đã giao thành công.');
+            header('Location: ' . BASE_URL . '?act=my-orders');
+            exit;
+        }
+
+        $order['items'] = Order::getItemsByOrderId($orderId);
+        $existingReviews = Review::getByOrderAndUser($orderId, (int) $_SESSION['user_id']);
+        $reviewFlash = pullFlashMessage('reviews');
+        require './views/review-form.php';
+    }
+
+    public function submitReview(): void
+    {
+        $this->requireValidPost('my-orders');
+        $this->requireLoginForOrders();
+
+        $orderId = (int) ($_POST['order_id'] ?? 0);
+        $order = $orderId > 0 ? Order::getByIdAndUserId($orderId, (int) $_SESSION['user_id']) : false;
+
+        if (!$order || ($order['status'] ?? '') !== 'completed') {
+            setFlashMessage('orders', 'error', 'Chỉ có thể đánh giá đơn hàng đã giao thành công.');
+            header('Location: ' . BASE_URL . '?act=my-orders');
+            exit;
+        }
+
+        $items = Order::getItemsByOrderId($orderId);
+        $userId = (int) $_SESSION['user_id'];
+        $reviewCount = 0;
+
+        foreach ($items as $item) {
+            $productId = (int) $item['product_id'];
+            $ratingKey = 'rating_' . $productId;
+            $commentKey = 'comment_' . $productId;
+
+            if (!isset($_POST[$ratingKey])) {
+                continue;
+            }
+
+            $rating = (int) ($_POST[$ratingKey] ?? 5);
+            $comment = trim((string) ($_POST[$commentKey] ?? ''));
+            $comment = mb_substr($comment, 0, 1000);
+
+            if ($rating < 1 || $rating > 5) {
+                continue;
+            }
+
+            if (!Review::hasReviewed($orderId, $productId, $userId)) {
+                Review::create($orderId, $productId, $userId, $rating, $comment);
+                $reviewCount++;
+            }
+        }
+
+        if ($reviewCount > 0) {
+            setFlashMessage('reviews', 'success', 'Cảm ơn bạn đã đánh giá! Đã gửi ' . $reviewCount . ' đánh giá.');
+        } else {
+            setFlashMessage('reviews', 'info', 'Bạn đã đánh giá tất cả sản phẩm trong đơn hàng này rồi.');
+        }
+
+        header('Location: ' . BASE_URL . '?act=review-form&id=' . $orderId);
         exit;
     }
 

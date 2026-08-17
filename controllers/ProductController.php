@@ -2,6 +2,7 @@
 
 require_once './models/Product.php';
 require_once './models/category.php';
+require_once './models/Review.php';
 
 class ProductController
 {
@@ -77,6 +78,12 @@ class ProductController
         $specifications = Product::getSpecifications($product['id']);
         $variants = Product::getVariants($product['id']);
         $relatedProducts = Product::getRelated($product['category_id'], $product['id'], 4);
+        $reviews = Review::getByProductId($product['id']);
+        $ratingStats = Review::getAverageRating($product['id']);
+        if ($ratingStats['review_count'] > 0) {
+            $product['rating'] = $ratingStats['avg_rating'];
+            $product['review_count'] = $ratingStats['review_count'];
+        }
 
         require './views/products/detail.php';
     }

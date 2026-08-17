@@ -179,7 +179,8 @@ function orderStatusLabel($status)
         'pending' => 'Chờ xác nhận',
         'confirmed' => 'Đã xác nhận',
         'shipping' => 'Đang giao hàng',
-        'completed' => 'Đã giao hàng',
+        'delivered' => 'Đã giao hàng',
+        'completed' => 'Đã hoàn thành',
         'cancelled' => 'Đã hủy',
     ][(string) $status] ?? 'Đang xử lý';
 }
@@ -346,7 +347,7 @@ function productImageUrlToLocalPath(string $url): ?string
         return null;
     }
 
-    if (preg_match('#/uploads/(.+)$#i', $url, $matches)) {
+    if (preg_match('#(?:^|/)uploads/(.+)$#i', $url, $matches)) {
         $relative = 'uploads/' . rawurldecode($matches[1]);
 
         return PATH_ROOT . str_replace('/', DIRECTORY_SEPARATOR, $relative);
@@ -373,9 +374,19 @@ function normalizeProductImageUrl(?string $url): string
         return $url;
     }
 
-    $relative = ltrim(str_replace('\\', '/', substr($localPath, strlen(PATH_ROOT))), '/');
+    $root = PATH_ROOT;
+    $relative = ltrim(str_replace('\\', '/', $localPath), '/');
+    $rootNorm = ltrim(str_replace('\\', '/', $root), '/');
 
-    return BASE_URL . $relative;
+    if (str_starts_with($relative, $rootNorm)) {
+        $relative = ltrim(substr($relative, strlen($rootNorm)), '/');
+    } elseif (preg_match('#uploads/(.+)$#i', $relative, $m)) {
+        $relative = 'uploads/' . $m[1];
+    }
+
+    $parts = array_map('rawurlencode', explode('/', $relative));
+
+    return BASE_URL . implode('/', $parts);
 }
 
 function isAvailableProductImageUrl(string $url): bool

@@ -110,7 +110,7 @@ adminComponent('sidebar');
         const status = row.dataset.status || '';
         const payment = row.dataset.payment || '';
         if (activeFilter === 'pending') return status === 'pending';
-        if (activeFilter === 'confirmed') return ['confirmed', 'shipping', 'completed'].includes(status);
+        if (activeFilter === 'confirmed') return ['confirmed', 'shipping', 'delivered', 'completed'].includes(status);
         if (activeFilter === 'unpaid') return payment === 'unpaid';
         return true;
     }

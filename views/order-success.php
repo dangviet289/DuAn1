@@ -26,11 +26,19 @@ include PATH_ROOT . 'views/components/header.php';
                         <dt>Thanh toán</dt><dd><?= e(paymentMethodLabel($lastOrder['payment_method'])) ?></dd>
                         <dt>Tổng tiền</dt><dd class="success-total"><?= formatVnd($lastOrder['total']) ?></dd>
                     </dl>
-                    <?php if (($lastOrder['payment_method'] ?? '') === 'bank_transfer') : ?>
-                        <div class="bank-note">
-                            <strong>Thông tin chuyển khoản</strong>
-                            <span>Vietcombank · 0123456789 · VIETPHONE</span>
-                            <small>Nội dung chuyển khoản: VP<?= (int) $lastOrder['id'] ?> + Số điện thoại</small>
+                    <?php if (($lastOrder['payment_method'] ?? '') === 'bank_transfer') :
+                        $qrTotal = (float) ($lastOrder['total'] ?? 0);
+                        $qrMemo = 'VP' . ((int) $lastOrder['id']);
+                        $qrUrl = 'https://img.vietqr.io/image/VCB-0123456789-compact2.png?amount=' . $qrTotal . '&addInfo=' . urlencode($qrMemo) . '&accountName=VIETPHONE';
+                    ?>
+                        <div class="bank-note" style="display:flex;gap:16px;align-items:center;background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #cbd5e1;margin-top:16px;">
+                            <img src="<?= e($qrUrl) ?>" alt="VietQR" style="width:110px;height:auto;border-radius:8px;border:1px solid #e2e8f0;">
+                            <div>
+                                <strong style="display:block;color:#0f172a;margin-bottom:4px;">✓ Đã xác nhận chuyển khoản ngân hàng</strong>
+                                <span style="display:block;font-size:13px;color:#334155;">Ngân hàng: <b>Vietcombank</b> · STK: <b>0123456789</b></span>
+                                <span style="display:block;font-size:13px;color:#334155;">Chủ TK: <b>VIETPHONE</b></span>
+                                <small style="color:#2563eb;font-weight:600;">Nội dung CK: <?= e($qrMemo) ?></small>
+                            </div>
                         </div>
                     <?php endif; ?>
                 </section>

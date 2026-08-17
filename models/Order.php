@@ -95,10 +95,11 @@ class Order
                 }
             }
 
+            $paymentStatus = $orderData['payment_status'] ?? ($orderData['payment_method'] === 'bank_transfer' ? 'paid' : 'unpaid');
             $orderStmt = $conn->prepare(
                 "INSERT INTO orders
                  (user_id, sub_total, shipping_fee, discount, total_price, status, payment_method, payment_status, receiver_name, phone, address, note)
-                 VALUES (?, ?, ?, ?, ?, 'pending', ?, 'unpaid', ?, ?, ?, ?)"
+                 VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?)"
             );
             $orderStmt->execute([
                 $userId,
@@ -107,6 +108,7 @@ class Order
                 (float) $orderData['discount'],
                 (float) $orderData['total_price'],
                 $orderData['payment_method'],
+                $paymentStatus,
                 $orderData['receiver_name'],
                 $orderData['phone'],
                 $orderData['address'],
@@ -182,13 +184,17 @@ class Order
 
     public static function updateStatus(int $orderId, string $status): bool
     {
-        $allowed = ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'];
+        $allowed = ['pending', 'confirmed', 'shipping', 'delivered', 'completed', 'cancelled'];
         if (!in_array($status, $allowed, true)) {
             return false;
         }
 
         $conn = connectDB();
-        $stmt = $conn->prepare('UPDATE orders SET status = ? WHERE id = ?');
+        if ($status === 'completed' || $status === 'delivered') {
+            $stmt = $conn->prepare("UPDATE orders SET status = ?, payment_status = 'paid' WHERE id = ?");
+        } else {
+            $stmt = $conn->prepare('UPDATE orders SET status = ? WHERE id = ?');
+        }
         $stmt->execute([$status, $orderId]);
 
         return $stmt->rowCount() === 1;

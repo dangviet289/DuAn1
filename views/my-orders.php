@@ -1,7 +1,7 @@
 <?php
 $statusFilters = [
     '' => 'Tất cả', 'pending' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận',
-    'shipping' => 'Đang giao', 'completed' => 'Đã giao', 'cancelled' => 'Đã hủy',
+    'shipping' => 'Đang giao', 'delivered' => 'Đã giao hàng', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy',
 ];
 $activeStatus = (string) ($_GET['status'] ?? '');
 $pageTitle = 'Đơn hàng của tôi - VietPhone';
@@ -72,6 +72,16 @@ include PATH_ROOT . 'views/components/header.php';
                                         <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
                                         <button type="submit">Hủy đơn</button>
                                     </form>
+                                <?php endif; ?>
+                                <?php if (in_array(($order['status'] ?? ''), ['shipping', 'delivered'], true)) : ?>
+                                    <form method="post" action="<?= BASE_URL ?>?act=confirm-delivery" onsubmit="return confirm('Xác nhận bạn đã nhận được hàng?')">
+                                        <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                        <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
+                                        <button type="submit" style="background:#16a34a;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">✓ Xác nhận đã nhận hàng</button>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if (($order['status'] ?? '') === 'completed') : ?>
+                                    <a class="btn-review" href="<?= BASE_URL ?>?act=review-form&amp;id=<?= (int) $order['id'] ?>">★ Đánh giá</a>
                                 <?php endif; ?>
                             </div>
                         </div>

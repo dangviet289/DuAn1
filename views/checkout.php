@@ -76,7 +76,57 @@ $total = $total ?? ($subTotal - $discount + $shippingFee);
                 </div>
                 <div class="choice-list payment-list">
                     <label class="choice-card"><input type="radio" name="payment_method" value="cod" checked><span><strong>Thanh toán khi nhận hàng (COD)</strong><small>Thanh toán cho nhân viên giao hàng.</small></span></label>
-                    <label class="choice-card"><input type="radio" name="payment_method" value="bank_transfer"><span><strong>Chuyển khoản ngân hàng</strong><small>Thông tin chuyển khoản hiển thị sau khi đặt hàng.</small></span></label>
+                    <label class="choice-card"><input type="radio" name="payment_method" value="bank_transfer"><span><strong>Chuyển khoản ngân hàng</strong><small>Quét mã VietQR thanh toán nhanh &amp; tự động.</small></span></label>
+                </div>
+
+                <!-- BANK QR CODE BOX -->
+                <div class="bank-qr-box" id="bankQrBox" style="display: none;">
+                    <div class="qr-header">
+                        <div class="qr-bank-logo">VCB</div>
+                        <div>
+                            <strong>Thanh toán qua VietQR / Ngân hàng</strong>
+                            <p>Quét mã QR bằng app ngân hàng hoặc MoMo để thanh toán chính xác</p>
+                        </div>
+                    </div>
+
+                    <div class="qr-body">
+                        <div class="qr-img-card">
+                            <img id="vietQrImg" src="" alt="Mã QR VietQR">
+                            <div class="qr-scan-hint">📲 Mở app ngân hàng quét mã QR này</div>
+                        </div>
+
+                        <div class="qr-info-grid">
+                            <div class="qr-info-row">
+                                <span class="qr-label">Ngân hàng</span>
+                                <strong class="qr-value">Vietcombank (VCB)</strong>
+                            </div>
+                            <div class="qr-info-row">
+                                <span class="qr-label">Số tài khoản</span>
+                                <div class="qr-value-group">
+                                    <strong class="qr-value">0123456789</strong>
+                                    <button type="button" class="btn-copy" onclick="copyToClipboard('0123456789', this)">Sao chép</button>
+                                </div>
+                            </div>
+                            <div class="qr-info-row">
+                                <span class="qr-label">Chủ tài khoản</span>
+                                <strong class="qr-value">VIETPHONE</strong>
+                            </div>
+                            <div class="qr-info-row">
+                                <span class="qr-label">Số tiền</span>
+                                <div class="qr-value-group">
+                                    <strong class="qr-value text-price" id="qrAmountDisplay"><?= formatVnd($total) ?></strong>
+                                    <button type="button" class="btn-copy" id="btnCopyAmount">Sao chép</button>
+                                </div>
+                            </div>
+                            <div class="qr-info-row">
+                                <span class="qr-label">Nội dung CK</span>
+                                <div class="qr-value-group">
+                                    <strong class="qr-value text-memo" id="qrMemoDisplay">VP<?= (int) ($_SESSION['user_id'] ?? 0) ?></strong>
+                                    <button type="button" class="btn-copy" id="btnCopyMemo">Sao chép</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -96,7 +146,7 @@ $total = $total ?? ($subTotal - $discount + $shippingFee);
             <div class="summary-row"><span>Phí vận chuyển</span><strong id="shippingFeeText"><?= $shippingFee > 0 ? formatVnd($shippingFee) : 'Miễn phí' ?></strong></div>
             <?php if ($discount > 0) : ?><div class="summary-row discount"><span>Giảm giá<?= $appliedCoupon ? ' (' . e($appliedCoupon['code']) . ')' : '' ?></span><strong>−<?= formatVnd($discount) ?></strong></div><?php endif; ?>
             <div class="summary-total"><span>Tổng thanh toán</span><strong id="checkoutTotal"><?= formatVnd($total) ?></strong></div>
-            <button class="place-order-button" type="submit">Đặt hàng</button>
+            <button class="place-order-button" id="placeOrderSidebarBtn" type="submit">Đặt hàng</button>
             <p class="order-agreement">Bằng việc đặt hàng, bạn đồng ý với điều khoản mua hàng và chính sách bảo mật của VietPhone.</p>
             <div class="secure-note">🔒 Thông tin của bạn được bảo mật</div>
         </aside>
@@ -107,14 +157,81 @@ $total = $total ?? ($subTotal - $discount + $shippingFee);
 <script>
 const summary = document.querySelector('.checkout-summary');
 const formatter = new Intl.NumberFormat('vi-VN');
+const currentUserId = <?= (int) ($_SESSION['user_id'] ?? 0) ?>;
+
+function getNumericTotal() {
+    const selectedShipping = document.querySelector('input[name="shipping_method"]:checked');
+    const fee = Number(selectedShipping?.dataset.fee || 0);
+    return Math.max(0, Number(summary.dataset.subtotal || 0) - Number(summary.dataset.discount || 0) + fee);
+}
+
+function updateQrCodeInfo() {
+    const total = getNumericTotal();
+    const phoneInput = document.getElementById('receiverPhone')?.value.trim().replace(/\D/g, '') || '';
+    const memoText = 'VP' + currentUserId + (phoneInput ? ' ' + phoneInput : '');
+
+    document.getElementById('qrAmountDisplay').textContent = formatter.format(total) + 'đ';
+    document.getElementById('qrMemoDisplay').textContent = memoText;
+
+    const qrUrl = 'https://img.vietqr.io/image/VCB-0123456789-compact2.png?amount=' + total + '&addInfo=' + encodeURIComponent(memoText) + '&accountName=VIETPHONE';
+    const qrImg = document.getElementById('vietQrImg');
+    if (qrImg) qrImg.src = qrUrl;
+}
+
+function copyToClipboard(text, btnElement) {
+    navigator.clipboard.writeText(text).then(() => {
+        const originalText = btnElement.textContent;
+        btnElement.textContent = '✓ Đã chép';
+        btnElement.classList.add('copied');
+        setTimeout(() => {
+            btnElement.textContent = originalText;
+            btnElement.classList.remove('copied');
+        }, 2000);
+    }).catch(err => {
+        console.error('Không thể sao chép: ', err);
+    });
+}
+
 document.querySelectorAll('input[name="shipping_method"]').forEach(function (input) {
     input.addEventListener('change', function () {
+        const total = getNumericTotal();
         const fee = Number(input.dataset.fee || 0);
-        const total = Number(summary.dataset.subtotal || 0) - Number(summary.dataset.discount || 0) + fee;
         document.getElementById('shippingFeeText').textContent = fee > 0 ? formatter.format(fee) + 'đ' : 'Miễn phí';
         document.getElementById('checkoutTotal').textContent = formatter.format(total) + 'đ';
+        updateQrCodeInfo();
     });
 });
+
+const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+const bankQrBox = document.getElementById('bankQrBox');
+const sidebarBtn = document.getElementById('placeOrderSidebarBtn');
+
+function togglePaymentMethodView() {
+    const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value;
+    if (selectedMethod === 'bank_transfer') {
+        bankQrBox.style.display = 'block';
+        if (sidebarBtn) sidebarBtn.textContent = '✓ Xác nhận đã chuyển khoản & Đặt hàng';
+        updateQrCodeInfo();
+    } else {
+        bankQrBox.style.display = 'none';
+        if (sidebarBtn) sidebarBtn.textContent = 'Đặt hàng';
+    }
+}
+
+paymentRadios.forEach(radio => radio.addEventListener('change', togglePaymentMethodView));
+document.getElementById('receiverPhone')?.addEventListener('input', updateQrCodeInfo);
+togglePaymentMethodView();
+
+document.getElementById('btnCopyAmount')?.addEventListener('click', function() {
+    const total = getNumericTotal();
+    copyToClipboard(total.toString(), this);
+});
+
+document.getElementById('btnCopyMemo')?.addEventListener('click', function() {
+    const memoText = document.getElementById('qrMemoDisplay').textContent;
+    copyToClipboard(memoText, this);
+});
+
 document.querySelectorAll('[data-address]').forEach(function (button) {
     button.addEventListener('click', function () {
         document.querySelectorAll('[data-address]').forEach(function (item) { item.classList.remove('is-selected'); });
@@ -126,8 +243,10 @@ document.querySelectorAll('[data-address]').forEach(function (button) {
         document.getElementById('addressWard').value = value.ward || '';
         document.getElementById('addressDistrict').value = value.district || '';
         document.getElementById('addressCity').value = value.city || '';
+        updateQrCodeInfo();
     });
 });
+
 const saveAddress = document.querySelector('input[name="save_address"]');
 const defaultAddress = document.querySelector('input[name="set_default_address"]');
 function syncAddressOptions() { defaultAddress.disabled = !saveAddress.checked; if (!saveAddress.checked) defaultAddress.checked = false; }

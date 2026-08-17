@@ -9,13 +9,15 @@ $createdAt = $order['created_at'] ?? '';
 $createdTimestamp = $createdAt ? strtotime($createdAt) : false;
 $orderCode = 'DH-' . ($createdTimestamp ? date('Ymd', $createdTimestamp) : date('Ymd')) . '-' . str_pad((string) $orderId, 4, '0', STR_PAD_LEFT);
 
-$statusRank = ['pending' => 0, 'confirmed' => 1, 'shipping' => 2, 'completed' => 3, 'cancelled' => -1];
+$statusRank = ['pending' => 0, 'confirmed' => 1, 'shipping' => 2, 'delivered' => 3, 'completed' => 4, 'cancelled' => -1];
 $currentRank = $statusRank[$status] ?? 0;
 
 $timeline = [
     ['title' => 'Đơn hàng được tạo', 'done' => true, 'time' => $createdTimestamp ? date('H:i:s — d/m/Y', $createdTimestamp) : '—'],
     ['title' => $status === 'pending' ? 'Chờ admin xác nhận' : 'Admin đã xác nhận', 'done' => $currentRank >= 1, 'time' => '—'],
     ['title' => 'Đóng gói & bàn giao vận chuyển', 'done' => $currentRank >= 2, 'time' => '—'],
+    ['title' => 'Đã giao hàng (Chờ khách nhận)', 'done' => $currentRank >= 3, 'time' => '—'],
+    ['title' => 'Khách đã nhận & Hoàn thành', 'done' => $currentRank >= 4, 'time' => '—'],
 ];
 
 $paymentStatus = (string) ($order['payment_status'] ?? 'unpaid');
@@ -40,7 +42,22 @@ adminComponent('sidebar');
                 <form method="post" action="<?= BASE_URL_ADMIN ?>?act=admin-order-confirm" onsubmit="return confirm('Xác nhận đơn hàng này?')">
                     <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                     <input type="hidden" name="order_id" value="<?= $orderId ?>">
+                    <input type="hidden" name="status" value="confirmed">
                     <button type="submit" class="btn-confirm">Xác nhận đơn</button>
+                </form>
+            <?php elseif ($status === 'confirmed') : ?>
+                <form method="post" action="<?= BASE_URL_ADMIN ?>?act=admin-order-confirm" onsubmit="return confirm('Đóng gói & bàn giao đơn hàng này?')">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                    <input type="hidden" name="order_id" value="<?= $orderId ?>">
+                    <input type="hidden" name="status" value="shipping">
+                    <button type="submit" class="btn-confirm" style="background:#2563eb;">📦 Đã đóng gói &amp; bàn giao</button>
+                </form>
+            <?php elseif ($status === 'shipping') : ?>
+                <form method="post" action="<?= BASE_URL_ADMIN ?>?act=admin-order-confirm" onsubmit="return confirm('Xác nhận thông báo đã giao hàng thành công?')">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                    <input type="hidden" name="order_id" value="<?= $orderId ?>">
+                    <input type="hidden" name="status" value="delivered">
+                    <button type="submit" class="btn-confirm" style="background:#16a34a;">🚚 Đã giao hàng thành công</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -72,7 +89,7 @@ adminComponent('sidebar');
                         <div class="detail-product">
                             <div class="detail-product-thumb">
                                 <?php if (!empty($item['thumbnail'])) : ?>
-                                    <img src="<?= e(image_url($item['thumbnail'])) ?>" alt="">
+                                    <img src="<?= e(normalizeProductImageUrl($item['thumbnail'])) ?>" alt="<?= e($item['product_name'] ?? 'Sản phẩm') ?>">
                                 <?php else : ?>
                                     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke="var(--teal)" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"></rect></svg>
                                 <?php endif; ?>
@@ -150,6 +167,8 @@ adminComponent('sidebar');
     <div class="detail-footer-note">
         <?php if ($status === 'pending') : ?>
             Xác nhận đơn để chuyển sang bước tiếp theo trong quy trình xử lý.
+        <?php elseif ($status === 'delivered') : ?>
+            Đơn hàng đã được thông báo giao hàng thành công. Đang chờ khách hàng xác nhận đã nhận hàng.
         <?php else : ?>
             Đơn hàng đang ở trạng thái: <?= e(orderStatusLabel($status)) ?>.
         <?php endif; ?>

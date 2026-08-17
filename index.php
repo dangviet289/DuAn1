@@ -32,13 +32,14 @@ require_once './controllers/CheckoutController.php';
 require_once './controllers/AccountController.php';
 require_once './controllers/ContentController.php';
 require_once './controllers/AdminStatsController.php';
+require_once './controllers/AdminReviewController.php';
 
 // Require toàn bộ file Models
 require_once './models/Product.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
-$adminRoutes = ['admin-stats', 'product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'admin-order-detail', 'admin-order-confirm', 'user-list', 'user-update-role', 'user-update-status'];
+$adminRoutes = ['admin-stats', 'product-list', 'product-create', 'product-store', 'product-edit', 'product-update', 'product-delete', 'coupon-list', 'coupon-create', 'coupon-store', 'coupon-edit', 'coupon-update', 'coupon-delete', 'order-list', 'admin-order-detail', 'admin-order-confirm', 'user-list', 'user-update-role', 'user-update-status', 'review-list', 'review-delete'];
 $staffRoutes = ['staff-dashboard', 'staff-orders', 'staff-order-detail', 'staff-customers', 'staff-reviews', 'staff-stats'];
 
 refreshAuthenticatedUser();
@@ -204,8 +205,20 @@ switch ($act) {
         (new CheckoutController())->cancelOrder();
         break;
 
+    case 'confirm-delivery':
+        (new CheckoutController())->confirmDelivery();
+        break;
+
     case 'order-success':
         (new CheckoutController())->orderSuccess();
+        break;
+
+    case 'review-form':
+        (new CheckoutController())->reviewForm();
+        break;
+
+    case 'submit-review':
+        (new CheckoutController())->submitReview();
         break;
 
     // Staff Routes
@@ -231,6 +244,15 @@ switch ($act) {
 
     case 'staff-stats':
         (new StaffController())->viewStats();
+        break;
+
+    // Review Routes (admin/staff)
+    case 'review-list':
+        (new AdminReviewController())->list();
+        break;
+
+    case 'review-delete':
+        (new AdminReviewController())->delete();
         break;
 
     // Account Routes
