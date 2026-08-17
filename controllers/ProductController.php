@@ -8,24 +8,18 @@ class ProductController
     // Trang tất cả sp / sp nổi bật
     public function index()
     {
-        $featuredOnly = ($_GET['featured'] ?? '') === '1';
-        $sort = $_GET['sort'] ?? 'newest';
-        $search = trim((string) ($_GET['search'] ?? ''));
-        $allowedSorts = ['newest', 'price-asc', 'price-desc'];
-
-        if (!in_array($sort, $allowedSorts, true)) {
-            $sort = 'newest';
-        }
-
+        $filters = $this->extractFilters();
         $categories = Category::getActiveParents();
-        $products = Product::getCatalog($featuredOnly, $sort, $search);
+        $products = Product::getFilteredCatalog($filters);
         $category = null;
-        $pageTitle = !empty($search) ? 'Tìm kiếm: "' . htmlspecialchars($search) . '"' : ($featuredOnly ? 'Sản phẩm nổi bật' : 'Tất cả sản phẩm');
+        $pageTitle = !empty($filters['search']) 
+            ? 'Tìm kiếm: "' . htmlspecialchars($filters['search']) . '"' 
+            : ($filters['featured'] ? 'Sản phẩm nổi bật' : 'Tất cả sản phẩm');
 
         require './views/products/list.php';
     }
 
-    // Trang danh sách
+    // Trang danh sách theo danh mục
     public function category()
     {
         $slug = trim((string) ($_GET['slug'] ?? ''));
@@ -36,16 +30,35 @@ class ProductController
             return;
         }
 
-        $sort = $_GET['sort'] ?? 'newest';
-        if (!in_array($sort, ['newest', 'price-asc', 'price-desc'], true)) {
-            $sort = 'newest';
-        }
+        $filters = $this->extractFilters();
+        $filters['category_id'] = $category['id'];
 
         $categories = Category::getActiveParents();
-        $products = Product::getByCategory($category['id'], $sort);
+        $products = Product::getFilteredCatalog($filters);
         $pageTitle = $category['name'];
 
         require './views/products/list.php';
+    }
+
+    private function extractFilters()
+    {
+        $sort = $_GET['sort'] ?? 'newest';
+        $allowedSorts = ['newest', 'price-asc', 'price-desc'];
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'newest';
+        }
+
+        return [
+            'sort'        => $sort,
+            'search'      => trim((string) ($_GET['search'] ?? '')),
+            'featured'    => ($_GET['featured'] ?? '') === '1',
+            'price_range' => trim((string) ($_GET['price_range'] ?? '')),
+            'price_min'   => ($_GET['price_min'] ?? '') !== '' ? (float) $_GET['price_min'] : null,
+            'price_max'   => ($_GET['price_max'] ?? '') !== '' ? (float) $_GET['price_max'] : null,
+            'ram'         => trim((string) ($_GET['ram'] ?? '')),
+            'storage'     => trim((string) ($_GET['storage'] ?? '')),
+            'in_stock'    => ($_GET['in_stock'] ?? '') === '1',
+        ];
     }
 
     // chi tiết sp

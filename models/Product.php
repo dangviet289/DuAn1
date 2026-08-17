@@ -79,39 +79,120 @@ class Product
     }
 
     // Danh sách sản phẩm theo danh mục
-    public static function getByCategory($categoryId, $sort = 'newest')
+    public static function getByCategory($categoryId, $sort = 'newest', $filters = [])
     {
-        $conn = connectDB();
-        $stmt = $conn->prepare(
-            "SELECT
-                p.*,
-                c.name AS category_name,
-                c.slug AS category_slug,
-                b.name AS brand_name
-             FROM products p
-             INNER JOIN categories c ON c.id = p.category_id
-             LEFT JOIN brands b ON b.id = p.brand_id
-             WHERE p.category_id = ? AND p.is_active = 1
-             ORDER BY " . self::catalogOrder($sort)
-        );
-        $stmt->execute([$categoryId]);
-        return $stmt->fetchAll();
+        $filters['category_id'] = $categoryId;
+        $filters['sort'] = $sort;
+        return self::getFilteredCatalog($filters);
     }
 
-    public static function getCatalog($featuredOnly = false, $sort = 'newest', $search = '')
+    public static function getCatalog($featuredOnly = false, $sort = 'newest', $search = '', $filters = [])
+    {
+        $filters['featured'] = $featuredOnly;
+        $filters['sort'] = $sort;
+        $filters['search'] = $search;
+        return self::getFilteredCatalog($filters);
+    }
+
+    // Lọc sản phẩm nâng cao đa tiêu chí
+    public static function getFilteredCatalog(array $filters = [])
     {
         $conn = connectDB();
-        $where = 'p.is_active = 1';
-
-        if ($featuredOnly) {
-            $where .= ' AND p.is_featured = 1';
-        }
-
+        $whereConditions = ['p.is_active = 1'];
         $params = [];
-        if (!empty($search)) {
-            $where .= ' AND (p.name LIKE :search OR p.description LIKE :search)';
-            $params[':search'] = '%' . $search . '%';
+
+        // Lọc danh mục theo ID hoặc Slug
+        if (!empty($filters['category_id'])) {
+            $whereConditions[] = 'p.category_id = :category_id';
+            $params[':category_id'] = (int) $filters['category_id'];
+        } elseif (!empty($filters['category_slug'])) {
+            $whereConditions[] = 'c.slug = :category_slug';
+            $params[':category_slug'] = $filters['category_slug'];
         }
+
+        // Lọc sản phẩm nổi bật
+        if (!empty($filters['featured'])) {
+            $whereConditions[] = 'p.is_featured = 1';
+        }
+
+        // Lọc theo từ khóa tìm kiếm
+        if (!empty($filters['search'])) {
+            $whereConditions[] = '(p.name LIKE :search OR p.description LIKE :search OR c.name LIKE :search)';
+            $params[':search'] = '%' . trim($filters['search']) . '%';
+        }
+
+        // Giá thực tế (sau giảm giá nếu có)
+        $effectivePriceSql = "(CASE
+            WHEN p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price THEN p.sale_price
+            ELSE p.price
+        END)";
+
+        // Lọc theo khoảng giá preset
+        if (!empty($filters['price_range'])) {
+            switch ($filters['price_range']) {
+                case 'under-5m':
+                    $whereConditions[] = "$effectivePriceSql < 5000000";
+                    break;
+                case '5m-10m':
+                    $whereConditions[] = "$effectivePriceSql >= 5000000 AND $effectivePriceSql <= 10000000";
+                    break;
+                case '10m-15m':
+                    $whereConditions[] = "$effectivePriceSql >= 10000000 AND $effectivePriceSql <= 15000000";
+                    break;
+                case '15m-25m':
+                    $whereConditions[] = "$effectivePriceSql >= 15000000 AND $effectivePriceSql <= 25000000";
+                    break;
+                case 'over-25m':
+                    $whereConditions[] = "$effectivePriceSql > 25000000";
+                    break;
+            }
+        }
+
+        // Lọc theo giá tùy chỉnh (Min / Max)
+        if (isset($filters['price_min']) && $filters['price_min'] !== '' && (float)$filters['price_min'] > 0) {
+            $whereConditions[] = "$effectivePriceSql >= :price_min";
+            $params[':price_min'] = (float) $filters['price_min'];
+        }
+        if (isset($filters['price_max']) && $filters['price_max'] !== '' && (float)$filters['price_max'] > 0) {
+            $whereConditions[] = "$effectivePriceSql <= :price_max";
+            $params[':price_max'] = (float) $filters['price_max'];
+        }
+
+        // Lọc chỉ sản phẩm còn hàng
+        if (!empty($filters['in_stock'])) {
+            $whereConditions[] = 'p.stock > 0';
+        }
+
+        // Lọc theo RAM (4GB, 6GB, 8GB, 12GB, 16GB)
+        if (!empty($filters['ram'])) {
+            $ramClean = trim($filters['ram']);
+            $whereConditions[] = '(
+                EXISTS (SELECT 1 FROM product_specifications ps WHERE ps.product_id = p.id AND (LOWER(ps.spec_name) LIKE "%ram%" OR LOWER(ps.spec_name) LIKE "%bộ nhớ ram%") AND ps.spec_value LIKE :ram_val)
+                OR p.name LIKE :ram_val_name
+                OR p.description LIKE :ram_val_desc
+            )';
+            $params[':ram_val'] = '%' . $ramClean . '%';
+            $params[':ram_val_name'] = '%' . $ramClean . '%';
+            $params[':ram_val_desc'] = '%' . $ramClean . '%';
+        }
+
+        // Lọc theo Bộ nhớ trong / Storage (64GB, 128GB, 256GB, 512GB, 1TB)
+        if (!empty($filters['storage'])) {
+            $storageClean = trim($filters['storage']);
+            $whereConditions[] = '(
+                EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.storage LIKE :storage_val)
+                OR EXISTS (SELECT 1 FROM product_specifications ps WHERE ps.product_id = p.id AND (LOWER(ps.spec_name) LIKE "%storage%" OR LOWER(ps.spec_name) LIKE "%bộ nhớ%") AND ps.spec_value LIKE :storage_val_spec)
+                OR p.name LIKE :storage_val_name
+                OR p.description LIKE :storage_val_desc
+            )';
+            $params[':storage_val'] = '%' . $storageClean . '%';
+            $params[':storage_val_spec'] = '%' . $storageClean . '%';
+            $params[':storage_val_name'] = '%' . $storageClean . '%';
+            $params[':storage_val_desc'] = '%' . $storageClean . '%';
+        }
+
+        $sort = $filters['sort'] ?? 'newest';
+        $whereSql = implode(' AND ', $whereConditions);
 
         $stmt = $conn->prepare(
             "SELECT
@@ -122,7 +203,7 @@ class Product
              FROM products p
              INNER JOIN categories c ON c.id = p.category_id
              LEFT JOIN brands b ON b.id = p.brand_id
-             WHERE $where
+             WHERE $whereSql
              ORDER BY " . self::catalogOrder($sort)
         );
         $stmt->execute($params);

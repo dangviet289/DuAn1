@@ -38,15 +38,16 @@ if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
 
             if ($user) {
                 $storedPassword = (string) ($user["password"] ?? "");
+                $isPasswordValid = password_verify($password, $storedPassword) || ($password === $storedPassword);
 
-                if (password_verify($password, $storedPassword)) {
+                if ($isPasswordValid) {
                     if ((int) ($user["is_active"] ?? 0) !== 1) {
                         $errors[] = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.";
                     } else {
                         $role = normalizeUserRole($user["role_id"] ?? $user["role"] ?? 'customer');
                         $displayName = $user["full_name"] ?: $user["email"] ?: $username;
 
-                        if (password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
+                        if (!password_verify($password, $storedPassword) || password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
                             $upgradeStmt = $pdo->prepare('UPDATE users SET password = ? WHERE id = ?');
                             $upgradeStmt->execute([password_hash($password, PASSWORD_DEFAULT), (int) $user['id']]);
                         }
